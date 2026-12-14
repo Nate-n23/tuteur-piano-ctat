@@ -34,10 +34,12 @@ function charger(probleme) {
                 if (!buggy && hints.length) ctx.resultat = {prediction: pred, indices: hints.map(h => h.msg)};
                 return false;
             }
-            const ok = (a, b) => b === "don't_care" || a === b;
-            if (!ok(s.selection, pred.selection) || !ok(s.action, pred.action)) return false;
-            const egal = cmp ? cmp(s, pred) : (pred.input === "don't_care" || String(s.input) === String(pred.input));
-            if (egal) { ctx.resultat = {correct: !buggy, message: null}; return true; }
+            // Comme dans CTAT : un comparateur fourni décide SEUL (sélection, action et entrée) ;
+            // sans comparateur, comparaison standard des trois champs.
+            const ok = (a, b) => b === "don't_care" || String(a) === String(b);
+            const egal = cmp ? cmp(s, pred)
+                             : (ok(s.selection, pred.selection) && ok(s.action, pred.action) && ok(s.input, pred.input));
+            if (egal) { ctx.resultat = {correct: !buggy, message: null, case: pred.selection}; return true; }
             return false;
         },
         backtrack() {},
@@ -79,7 +81,8 @@ async function scenario(titre, probleme, pas) {
         const r = await cycle(probleme, faites, "pas", {selection: p.sel, action, input: p.val});
         let verdict = !r ? "FAUX (aucune règle)" : r.correct ? (r.conserve ? "CORRECT" : "CORRECT-MAIS-ÉTAT-PERDU") : "ERREUR RECONNUE";
         console.log(`  ${p.sel} = ${p.val} → ${verdict}${r && r.message ? " : " + r.message : ""}`);
-        if (r && r.correct && r.conserve) faites.push(p.sel);
+        if (r && r.case !== p.sel) { console.log("  !!! la règle visait la case " + r.case + ", pas " + p.sel); process.exitCode = 1; }
+        if (r && r.correct && r.conserve) faites.push(r.case);
         if (p.attendu && p.attendu !== verdict.split(" ")[0]) { console.log("  !!! attendu : " + p.attendu); process.exitCode = 1; }
     }
 }
@@ -132,6 +135,27 @@ async function scenario(titre, probleme, pas) {
         {sel: "tierce", val: "do", attendu: "CORRECT"},
         {sel: "qualite", val: "mineur", attendu: "CORRECT"},
         {sel: "nom", val: "Am", attendu: "CORRECT"},
+        {sel: "done", val: "-1", attendu: "CORRECT"},
+    ]);
+    await scenario("Gamme de Sol : capture de Nathan (fa en degré 4)", "gamme_sol.nools", [
+        {sel: "deg4", val: "fa", attendu: "FAUX"},
+        {sel: "deg4", val: "do", attendu: "CORRECT"},
+        {sel: "deg7", val: "fa", attendu: "ERREUR"},
+        {sel: "deg7", val: "fa#", attendu: "CORRECT"},
+    ]);
+    await scenario("Accord du degré 6 en Sol : capture de Nathan", "accord_sol_6.nools", [
+        {sel: "quinte", val: "mi", attendu: "FAUX"},
+        {sel: "fond", val: "mi", attendu: "CORRECT"},
+        {sel: "tierce", val: "do#", attendu: "FAUX"},
+        {sel: "quinte", val: "mi", attendu: "FAUX"},
+        {sel: "qualite", val: "majeur", attendu: "ERREUR"},
+        {sel: "nom", val: "Am", attendu: "FAUX"},
+        {sel: "nom", val: "E", attendu: "ERREUR"},
+        {indice: true},
+        {sel: "tierce", val: "sol", attendu: "CORRECT"},
+        {sel: "quinte", val: "si", attendu: "CORRECT"},
+        {sel: "qualite", val: "mineur", attendu: "CORRECT"},
+        {sel: "nom", val: "Em", attendu: "CORRECT"},
         {sel: "done", val: "-1", attendu: "CORRECT"},
     ]);
     await scenario("Gamme de Do dans le désordre", "gamme_do.nools", [

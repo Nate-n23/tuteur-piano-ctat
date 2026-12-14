@@ -92,13 +92,19 @@ function nomAccord(fond, qualite) { return nomNote(fond) + suffixe(qualite); }
 function nomAccordDuDegre(tonique, degre) { return nomAccord(noteDuDegre(tonique, degre), qualiteDuDegre(tonique, degre)); }
 
 // Lit une qualité : "majeur", "maj", "M", "mineur", "min", "m", "diminué", "dim", "°"
+// Dans CTAT, un comparateur passé à checkSAI remplace TOUTE la comparaison :
+// il doit donc vérifier lui-même que l'élève a écrit dans la bonne case.
+function memeCase(eleve, prevu) {
+    return String(eleve.selection) === String(prevu.selection);
+}
+
 function lireQualite(texte) {
     if (texte === null || texte === undefined) { return null; }
     var brut = String(texte).trim();
     if (brut === "M") { return "majeur"; }
     var s = sansAccents(brut);
-    if (/^(majeur|majeure|maj|ma)$/.test(s)) { return "majeur"; }
-    if (/^(mineur|mineure|min|mi|m|-)$/.test(s)) { return "mineur"; }
+    if (/^(majeur|majeure|maj)$/.test(s)) { return "majeur"; }
+    if (/^(mineur|mineure|min|m|-)$/.test(s)) { return "mineur"; }
     if (/^(diminue|diminuee|dim|°|o)$/.test(s)) { return "diminué"; }
     if (/^(augmente|augmentee|aug|\+)$/.test(s)) { return "augmenté"; }
     return null;

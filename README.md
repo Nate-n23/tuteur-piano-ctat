@@ -92,7 +92,7 @@ Sous Linux : `./lancer.sh` (ouvre le navigateur sur la page d'accueil). Sinon :
    (tutorshop-support). Les pages chargent les bibliothèques CTAT depuis
    `https://cdn.ctat.cs.cmu.edu/releases/latest/` : il faut une connexion internet.
 2. Servir le dossier `PianoTuteur` avec un serveur web local, par exemple :
-   `python -m http.server 8000` dans le dossier `PianoTuteur`.
+   `python serveur.py` dans le dossier `PianoTuteur` (serveur sans cache : chaque rechargement voit la dernière version).
 3. Ouvrir `http://localhost:8000/HTML/index.html` et choisir un problème. Chaque lien a la
    forme `gamme.html?question_file=../CognitiveModel/gamme_fa.nools` : c'est ce paramètre qui
    indique à CTAT le modèle à charger (format donné par la documentation du traceur Nools).
@@ -118,6 +118,8 @@ un essai dans CTAT.
 2. Chaque branche ratée appelle `backtrack()`. Le retour arrière est activé dans la règle `bootstrap`
    avec `setProblemAttribute("use_backtracking", true)` (il est désactivé par défaut dans CTAT).
 3. Les indices sont des `Hint` déclarés **avant** `checkSAI`, du plus vague au plus précis.
+   Un comparateur passé à `checkSAI` remplace **toute** la comparaison de CTAT (case, action et réponse) :
+   il doit commencer par `memeCase(s, t)`, sinon une bonne réponse écrite dans une autre case est acceptée.
 4. **L'élève peut remplir les cases dans le désordre.** Chaque règle correcte ne vise que la première case
    vide (c'est elle qui donne les indices) ; sa copie « EnAvance », générée par `outils/regles_en_avance.py`,
    accepte une bonne réponse dans une case plus loin, sans indice. Après avoir modifié une règle correcte,
