@@ -97,7 +97,7 @@
     if (P.TYPE === "accord") return ["fond", "tierce", "quinte"].map(function (id) { return T.lireNote(valeur(id)); });
     return [];
   }
-  function rafraichir() { if (T) allumer(versMidi(notesEcrites())); }
+  function rafraichir() { if (T && P.TYPE) allumer(versMidi(notesEcrites())); }
 
   function ecouter() {
     if (!T) return;
@@ -123,9 +123,13 @@
             T.transposerNote(a.fond, a.qualite === "diminué" ? 6 : (a.qualite === "augmenté" ? 8 : 7), 4)];
   }
   window.Piano = {
+    montrer: function (noms) {
+      if (T) allumer(versMidi(noms.map(function (n) { return T.lireNote(n); })));
+    },
     jouerNotes: function (noms, mode) {
       if (!T) return;
       var ms = versMidi(noms.map(function (n) { return T.lireNote(n); }));
+      allumer(ms);
       if (mode === "accord") { ms.forEach(function (m) { jouer(m, 0, 1.4); }); }
       else { ms.forEach(function (m, i) { jouer(m, i * 0.42, 0.6); }); }
     },
@@ -157,6 +161,31 @@
     }
   }
 
+  // ---------- navigation entre exercices ----------
+  var LECONS = {"gamme.html": "lecon_gamme.html", "accord.html": "lecon_accords.html", "transposition.html": "lecon_transposition.html"};
+  function navigation(q) {
+    var page = location.pathname.split("/").pop();
+    var l = document.getElementById("nav-lecon");
+    if (l && LECONS[page]) l.href = LECONS[page];
+    if (!q) return;
+    var fichier = q.split("/").pop();
+    fetch("problemes.json").then(function (r) { return r.json(); }).then(function (liste) {
+      var meme = liste.filter(function (p) { return p.interface === page; });
+      var i = meme.map(function (p) { return p.fichier; }).indexOf(fichier);
+      var prog = document.getElementById("nav-progression");
+      if (prog && i >= 0) prog.textContent = "Exercice " + (i + 1) + " sur " + meme.length;
+      var suiv = document.getElementById("nav-suivant");
+      if (!suiv) return;
+      if (i >= 0 && i + 1 < meme.length) {
+        suiv.href = page + "?question_file=../CognitiveModel/" + meme[i + 1].fichier;
+        suiv.textContent = "Exercice suivant →";
+      } else {
+        suiv.href = "index.html";
+        suiv.textContent = "Parcours terminé ✓ Retour à l'accueil";
+      }
+    }).catch(function () {});
+  }
+
   // Sans CTAT (aperçu hors ligne), on place de simples champs pour pouvoir essayer l'interface
   function modeApercu() {
     if (window.CTATTutor || window.CTAT || document.querySelector(".CTATTextInput input")) return;
@@ -179,6 +208,7 @@
     setTimeout(modeApercu, 1500);
 
     var q = param("question_file");
+    navigation(q);
     var base = "../CognitiveModel/";
     var pTheorie = charger(base + "theorie.nools").then(function (src) {
       var noms = (src.match(/^function\s+\w+/gm) || []).map(function (s) { return s.replace(/^function\s+/, ""); });

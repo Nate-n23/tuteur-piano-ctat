@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 3 · Transposer par les degrés · Tuteur de piano</title>
+<link rel="stylesheet" href="piano.css">
+<script src="piano.js"></script>
+</head>
+<body>
+<div id="container" class="lecon">
+  <nav class="nav"><a class="lien" href="index.html">← Accueil</a><a class="lien suivant" href="transposition.html?question_file=../CognitiveModel/transposition_do_re.nools">Commencer les exercices →</a></nav>
+  <h1>Leçon 3 · Transposer par les degrés</h1>
+  <p class="chapeau">Jouer la même suite d'accords dans une autre tonalité, sans tout réapprendre. Il faut connaître les accords des degrés (leçon 2).</p>
+  <div class="clavier-fixe"><div class="panneau"><div id="clavier" class="clavier"></div></div></div>
+  <section>
+    <h2>Pourquoi transposer ?</h2>
+    <p>Un chanteur ou une chanteuse demande souvent de jouer un chant plus haut ou plus bas, pour être à l'aise. Il faut alors jouer la même suite d'accords dans une autre tonalité.</p>
+  </section>
+  <section>
+    <h2>L'idée : penser en degrés</h2>
+    <p class="regle">Une suite d'accords comme <b>1 – 6 – 4 – 5</b> est la même dans toutes les tonalités. Seules les notes changent.</p>
+    <p>Si l'on retient un chant en degrés plutôt qu'en noms d'accords, on peut le jouer dans n'importe quelle tonalité.</p>
+  </section>
+  <section>
+    <h2>La méthode en 3 étapes</h2>
+    <ol><li>Écrire la gamme de la nouvelle tonalité.</li><li>Prendre l'accord de chaque degré dans cette gamme.</li><li>Garder la même qualité : le degré 6 reste mineur, le degré 4 reste majeur, etc.</li></ol>
+  </section>
+  <section>
+    <h2>Exemple : 1 – 6 – 4 – 5 de Do vers Ré</h2>
+    <table><tr><th>Degré</th><th>1</th><th>6</th><th>4</th><th>5</th></tr><tr><td>En Do</td><td>Do</td><td>Lam</td><td>Fa</td><td>Sol</td></tr><tr><td>En Ré</td><td>Ré</td><td class="fort">Sim</td><td>Sol</td><td>La</td></tr></table>
+    <p>Gamme de Ré : Ré – Mi – Fa# – Sol – La – Si – Do#. Le degré 6 est <b>Si</b> ; comme le degré 6 est toujours mineur, l'accord est <b>Sim</b>.</p>
+    <div class="ecoute"><button type="button" onclick="Piano.jouerGrille(['Do','Lam','Fa','Sol'])">▶ La grille en Do</button><button type="button" onclick="Piano.jouerGrille(['Ré','Sim','Sol','La'])">▶ La même grille en Ré</button></div>
+    <p>Écoute les deux : c'est la même suite d'accords, un ton plus haut.</p>
+  </section>
+  <section>
+    <h2>Je vérifie</h2>
+    <details class="quiz"><summary>Transpose Do – Sol de Do majeur vers Sol majeur.</summary><p>Sol – Ré (degrés 1 et 5).</p></details>
+    <details class="quiz"><summary>En transposant, le degré 2 peut-il devenir majeur ?</summary><p>Non : le degré 2 d'une gamme majeure est toujours mineur.</p></details>
+    <details class="quiz"><summary>Quel est le degré 4 en Ré majeur ?</summary><p>Sol (accord de Sol majeur).</p></details>
+  </section>
+  <a class="cta" href="transposition.html?question_file=../CognitiveModel/transposition_do_re.nools">Commencer les exercices →</a>
+</div>
+</body>
+</html>

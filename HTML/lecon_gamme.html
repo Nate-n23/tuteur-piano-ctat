@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 1 · La gamme majeure · Tuteur de piano</title>
+<link rel="stylesheet" href="piano.css">
+<script src="piano.js"></script>
+</head>
+<body>
+<div id="container" class="lecon">
+  <nav class="nav"><a class="lien" href="index.html">← Accueil</a><a class="lien suivant" href="gamme.html?question_file=../CognitiveModel/gamme_do.nools">Commencer les exercices →</a></nav>
+  <h1>Leçon 1 · La gamme majeure</h1>
+  <p class="chapeau">Comment se construit une gamme majeure, et comment elle sonne. Clique sur les boutons ▶ pour écouter : les touches jouées s'allument sur le clavier.</p>
+  <div class="clavier-fixe"><div class="panneau"><div id="clavier" class="clavier"></div></div></div>
+  <section>
+    <h2>Le clavier : demi-ton et ton</h2>
+    <p>Sur un piano, les touches se répètent par groupes de 12 : 7 blanches et 5 noires. Ce groupe s'appelle une <b>octave</b>.</p>
+    <ul><li>Un <b>demi-ton</b>, c'est le passage d'une touche à sa <b>voisine immédiate</b>, noire ou blanche.</li><li>Un <b>ton</b> vaut <b>2 demi-tons</b> : on saute une touche.</li></ul>
+    <div class="ecoute"><button type="button" onclick="Piano.jouerNotes(['Do','Do#'])">▶ Do → Do# : un demi-ton</button><button type="button" onclick="Piano.jouerNotes(['Do','Ré'])">▶ Do → Ré : un ton</button></div>
+    <p class="regle">Entre <b>Mi et Fa</b>, et entre <b>Si et Do</b>, il n'y a pas de touche noire : ces deux paires de touches blanches ne sont séparées que d'un demi-ton.</p>
+    <div class="ecoute"><button type="button" onclick="Piano.jouerNotes(['Mi','Fa'])">▶ Mi → Fa : un demi-ton</button><button type="button" onclick="Piano.jouerNotes(['Si','Do'])">▶ Si → Do : un demi-ton</button></div>
+  </section>
+  <section>
+    <h2>Les noms des notes</h2>
+    <p>Les 7 notes s'appellent <b>Do, Ré, Mi, Fa, Sol, La, Si</b>, puis on recommence au Do.</p>
+    <ul><li>Le <b>dièse</b> (#) monte une note d'un demi-ton : Fa# est la touche noire juste à droite de Fa.</li><li>Le <b>bémol</b> (b) la descend d'un demi-ton : Sib est la touche noire juste à gauche de Si.</li></ul>
+    <div class="ecoute"><button type="button" onclick="Piano.jouerNotes(['Fa','Fa#'])">▶ Fa → Fa#</button><button type="button" onclick="Piano.jouerNotes(['Sib','Si'])">▶ Sib → Si</button></div>
+    <p>Une touche noire a donc deux noms : <b>Fa#</b> et <b>Solb</b> désignent la même touche.</p>
+    <div class="ecoute"><button type="button" onclick="Piano.montrer(['Fa#'])">▶ Montrer Fa# / Solb</button></div>
+  </section>
+  <section>
+    <h2>La formule de la gamme majeure</h2>
+    <p>Toutes les gammes majeures suivent la même suite de 7 pas :</p>
+    <div class="formule"><span>T</span><span>T</span><span class="demi">½</span><span>T</span><span>T</span><span>T</span><span class="demi">½</span></div>
+    <p>T = un ton, ½ = un demi-ton. Les deux demi-tons se trouvent <b>entre les degrés 3 et 4</b>, et <b>entre les degrés 7 et 8</b>.</p>
+  </section>
+  <section>
+    <h2>Exemple : Do majeur</h2>
+    <table><tr><th>Degré</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr><tr><td>Pas</td><td></td><td>T</td><td>T</td><td class="fort">½</td><td>T</td><td>T</td><td>T</td><td class="fort">½</td></tr><tr><td>Note</td><td>Do</td><td>Ré</td><td>Mi</td><td>Fa</td><td>Sol</td><td>La</td><td>Si</td><td>Do</td></tr></table>
+    <p>Do majeur n'utilise que des touches blanches : les demi-tons naturels (Mi-Fa et Si-Do) tombent exactement là où la formule les demande.</p>
+    <div class="ecoute"><button type="button" onclick="Piano.jouerNotes(['Do','Ré','Mi','Fa','Sol','La','Si','Do'])">▶ Écouter la gamme de Do</button></div>
+  </section>
+  <section>
+    <h2>Exemple : Sol majeur</h2>
+    <table><tr><th>Degré</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr><tr><td>Note</td><td>Sol</td><td>La</td><td>Si</td><td>Do</td><td>Ré</td><td>Mi</td><td class="fort">Fa#</td><td>Sol</td></tr></table>
+    <p>Pourquoi <b>Fa#</b> ? Entre le degré 6 (Mi) et le degré 7, la formule demande un <b>ton</b>. Or Mi → Fa n'est qu'un demi-ton : il faut monter jusqu'à la touche noire suivante, Fa#.</p>
+    <div class="ecoute"><button type="button" onclick="Piano.jouerNotes(['Sol','La','Si','Do','Ré','Mi','Fa#','Sol'])">▶ Écouter la gamme de Sol</button></div>
+  </section>
+  <section>
+    <h2>La règle des lettres</h2>
+    <p class="regle">Dans une gamme, <b>chaque lettre apparaît une seule fois</b>, dans l'ordre.</p>
+    <p>Exemple, Fa majeur : Fa – Sol – La – <b>Sib</b> – Do – Ré – Mi. On écrit <b>Sib</b> et non La#, car la lettre La est déjà prise par le degré 3.</p>
+    <div class="ecoute"><button type="button" onclick="Piano.jouerNotes(['Fa','Sol','La','Sib','Do','Ré','Mi','Fa'])">▶ Écouter la gamme de Fa</button></div>
+  </section>
+  <section>
+    <h2>Penser en degrés</h2>
+    <p>On numérote les notes de la gamme de <b>1 à 7</b> : ce sont les <b>degrés</b>. Le degré 1 s'appelle la <b>tonique</b>. Cette façon de penser sert ensuite à construire les accords et à changer de tonalité sans tout réapprendre.</p>
+  </section>
+  <section>
+    <h2>Je vérifie</h2>
+    <details class="quiz"><summary>Combien de demi-tons y a-t-il dans un ton ?</summary><p>2</p></details>
+    <details class="quiz"><summary>Où sont les demi-tons dans une gamme majeure ?</summary><p>Entre les degrés 3 et 4, et entre les degrés 7 et 8.</p></details>
+    <details class="quiz"><summary>Quel est le degré 4 de la gamme de Fa majeur ?</summary><p>Sib (et non La#, car la lettre La est déjà utilisée).</p></details>
+    <details class="quiz"><summary>Quelle note porte un dièse dans la gamme de Sol majeur ?</summary><p>Fa# (degré 7).</p></details>
+  </section>
+  <a class="cta" href="gamme.html?question_file=../CognitiveModel/gamme_do.nools">Commencer les exercices →</a>
+</div>
+</body>
+</html>

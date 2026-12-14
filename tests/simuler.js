@@ -30,7 +30,8 @@ function charger(probleme) {
             if (ctx.resultat) return false;
             const s = ctx.eleve;
             if (ctx.mode === "indice") {
-                if (!buggy) ctx.resultat = {prediction: pred, indices: hints.map(h => h.msg)};
+                // comme CTAT : on retient la première chaîne qui produit des indices
+                if (!buggy && hints.length) ctx.resultat = {prediction: pred, indices: hints.map(h => h.msg)};
                 return false;
             }
             const ok = (a, b) => b === "don't_care" || a === b;
@@ -94,9 +95,9 @@ async function scenario(titre, probleme, pas) {
         {sel: "deg4", val: "Si♭", attendu: "CORRECT"},
         {sel: "deg5", val: "Do#", attendu: "ERREUR"},
         {sel: "deg5", val: "Do", attendu: "CORRECT"},
-        {sel: "deg7", val: "Mi", attendu: "FAUX"},
-        {sel: "deg6", val: "Ré", attendu: "CORRECT"},
         {sel: "deg7", val: "Mi", attendu: "CORRECT"},
+        {indice: true},
+        {sel: "deg6", val: "Ré", attendu: "CORRECT"},
         {indice: true},
         {sel: "done", val: "-1", attendu: "CORRECT"},
     ]);
@@ -119,6 +120,29 @@ async function scenario(titre, probleme, pas) {
         {sel: "qualite", val: "mineur", attendu: "CORRECT"},
         {sel: "nom", val: "La", attendu: "ERREUR"},
         {sel: "nom", val: "Am", attendu: "CORRECT"},
+        {sel: "done", val: "-1", attendu: "CORRECT"},
+    ]);
+    await scenario("Accord du degré 6 en Do : le test de Nathan (cases dans le désordre)", "accord_do_6.nools", [
+        {sel: "fond", val: "la", attendu: "CORRECT"},
+        {sel: "tierce", val: "do#", attendu: "ERREUR"},
+        {sel: "quinte", val: "mi", attendu: "CORRECT"},
+        {sel: "qualite", val: "majeur", attendu: "ERREUR"},
+        {sel: "nom", val: "A", attendu: "ERREUR"},
+        {indice: true},
+        {sel: "tierce", val: "do", attendu: "CORRECT"},
+        {sel: "qualite", val: "mineur", attendu: "CORRECT"},
+        {sel: "nom", val: "Am", attendu: "CORRECT"},
+        {sel: "done", val: "-1", attendu: "CORRECT"},
+    ]);
+    await scenario("Gamme de Do dans le désordre", "gamme_do.nools", [
+        {sel: "deg5", val: "Sol", attendu: "CORRECT"},
+        {sel: "deg3", val: "Mi", attendu: "CORRECT"},
+        {indice: true},
+        {sel: "deg2", val: "Ré", attendu: "CORRECT"},
+        {sel: "deg4", val: "Fa#", attendu: "ERREUR"},
+        {sel: "deg4", val: "Fa", attendu: "CORRECT"},
+        {sel: "deg7", val: "Si", attendu: "CORRECT"},
+        {sel: "deg6", val: "La", attendu: "CORRECT"},
         {sel: "done", val: "-1", attendu: "CORRECT"},
     ]);
     await scenario("Accord du degré 7 en Do (diminué)", "accord_do_7.nools", [

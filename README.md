@@ -1,8 +1,8 @@
 # Tuteur de piano d'église — STI construit avec CTAT (traçage de modèle)
 
-Système tuteur intelligent qui enseigne les bases harmoniques du piano, en suivant le
-curriculum « Piano d'église » : construire une gamme majeure (semaine 3), construire l'accord
-d'un degré (semaines 4 et 6), transposer une grille par les degrés (semaine 9).
+Système tuteur intelligent, utilisable seul, qui enseigne les bases harmoniques du piano en
+trois parcours : construire une gamme majeure, construire l'accord d'un degré, transposer
+une grille par les degrés. Chaque parcours commence par une leçon, puis propose des exercices.
 Le tuteur suit l'élève pas à pas avec un **modèle cognitif à base de règles** (traçage de
 modèle, moteur Nools de CTAT) : il reconnaît chaque bonne étape, diagnostique les erreurs
 typiques, donne des indices gradués et suit la maîtrise de 8 compétences.
@@ -15,7 +15,8 @@ PianoTuteur/
 │   ├── gamme.html            problème « gamme »
 │   ├── accord.html           problème « accord d'un degré »
 │   ├── transposition.html    problème « transposition »
-│   ├── index.html            liste des 24 problèmes (pour la démo)
+│   ├── index.html            accueil : 3 parcours (leçon, puis exercices)
+│   ├── lecon_gamme.html, lecon_accords.html, lecon_transposition.html   leçons avec écoute
 │   ├── piano.js / piano.css  clavier, son, affichage de la consigne
 │   └── problemes.json        liste générée des problèmes
 ├── CognitiveModel/           modules Expert, Apprenant et Tuteur
@@ -25,6 +26,7 @@ PianoTuteur/
 │   ├── competences_*.nools   compétences suivies (une liste par type de problème)
 │   └── gamme_*.nools, accord_*.nools, transposition_*.nools   les 24 problèmes
 ├── outils/generer_problemes.py   régénère les problèmes (ajouter une ligne = un problème)
+├── outils/regles_en_avance.py   génère les règles « en avance » (cases remplies dans le désordre)
 └── tests/                    tests hors CTAT (Node.js)
 ```
 
@@ -80,8 +82,7 @@ s'arrêter quand toutes les compétences sont maîtrisées (pédagogie de maîtr
 Composants CTAT (`CTATTextInput`, `CTATHintButton`, `CTATHintWindow`, `CTATSkillWindow`,
 `CTATDoneButton`) et un clavier de 2 octaves dessiné en JavaScript : un clic joue la note, les
 notes écrites par l'élève s'allument et le bouton « Écouter ma réponse » fait entendre la
-gamme, l'accord ou la grille. Ce clavier applique le principe « l'oreille avant les yeux »
-du curriculum. Le clavier ne fait pas partie du traçage : seules les cases sont évaluées.
+gamme, l'accord ou la grille. Le clavier ne fait pas partie du traçage : seules les cases sont évaluées.
 
 ## 3. Lancer le tuteur
 
@@ -117,7 +118,11 @@ un essai dans CTAT.
 2. Chaque branche ratée appelle `backtrack()`. Le retour arrière est activé dans la règle `bootstrap`
    avec `setProblemAttribute("use_backtracking", true)` (il est désactivé par défaut dans CTAT).
 3. Les indices sont des `Hint` déclarés **avant** `checkSAI`, du plus vague au plus précis.
-4. Après toute modification : `node tests/simuler.js`, puis rechargement du navigateur avec Ctrl+Maj+R.
+4. **L'élève peut remplir les cases dans le désordre.** Chaque règle correcte ne vise que la première case
+   vide (c'est elle qui donne les indices) ; sa copie « EnAvance », générée par `outils/regles_en_avance.py`,
+   accepte une bonne réponse dans une case plus loin, sans indice. Après avoir modifié une règle correcte,
+   relancer `python3 outils/regles_en_avance.py`. Les règles « bug » ne dépendent pas de l'ordre.
+5. Après toute modification : `node tests/simuler.js`, puis rechargement du navigateur avec Ctrl+Maj+R.
 
 ## 6. Déboguer dans le navigateur
 
@@ -145,11 +150,12 @@ Modifier les listes `GAMMES`, `ACCORDS` ou `TRANSPOSITIONS` dans
 `outils/generer_problemes.py`, puis lancer `python3 outils/generer_problemes.py`.
 Aucune règle n'est à modifier : le modèle expert calcule les réponses de toute tonalité.
 
-## 9. Pour les pages « Comprendre »
+## 9. Pages de leçon
 
-`piano.js` met à disposition :
+Les leçons (`lecon_*.html`) sont de simples pages HTML, sans CTAT. `piano.js` met à disposition :
 - `Piano.jouerNotes(["Do","Ré","Mi"])` : notes l'une après l'autre ;
 - `Piano.jouerNotes(["Do","Mi","Sol"], "accord")` : notes ensemble ;
-- `Piano.jouerGrille(["Do","Lam","Fa","Sol"])` : suite d'accords.
+- `Piano.jouerGrille(["Do","Lam","Fa","Sol"])` : suite d'accords ;
+- `Piano.montrer(["Fa#"])` : allume des touches sans les jouer.
 
 Exemple : `<button class="bouton" onclick="Piano.jouerNotes(['Do','Mi','Sol'],'accord')">▶ Écouter</button>`

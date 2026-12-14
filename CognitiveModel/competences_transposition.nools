@@ -5,5 +5,7 @@
 // =====================================================================
 global skill_definitions = [
     {skillName: "transposition", category: "piano", ruleName: "TranspositionAccord", opportunities: 1,
+     label: "Transposition par degrés", description: "Retrouver l'accord d'un degré dans une autre tonalité"},
+    {skillName: "transposition", category: "piano", ruleName: "TranspositionAccordEnAvance", opportunities: 1,
      label: "Transposition par degrés", description: "Retrouver l'accord d'un degré dans une autre tonalité"}
 ];

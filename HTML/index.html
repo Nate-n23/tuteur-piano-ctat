@@ -3,29 +3,51 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tuteur de piano · problèmes</title>
+<title>Tuteur de piano</title>
 <link rel="stylesheet" href="piano.css">
 </head>
 <body>
-<div id="container" class="index">
-  <header class="titre"><h1>Tuteur de piano d'église</h1><span class="module">STI construit avec CTAT (traçage de modèle, Nools)</span></header>
-  <p class="consigne">Choisis un problème. Les trois parcours suivent le curriculum : la gamme majeure (semaine 3), les accords des degrés (semaines 4 et 6), puis la transposition (semaine 9).</p>
-  <div id="listes"></div>
+<div id="container" class="lecon" style="max-width:1060px">
+  <h1>Tuteur de piano</h1>
+  <p class="chapeau">Apprends à construire les gammes majeures et les accords, puis à transposer une suite d'accords.
+    Chaque parcours commence par une courte leçon. Viennent ensuite des exercices où le tuteur vérifie chaque étape
+    et t'aide quand tu bloques.</p>
+
+  <div class="parcours" id="parcours"></div>
+
+  <section class="mode-emploi">
+    <h2>Comment utiliser les exercices</h2>
+    <ul>
+      <li>Écris ta réponse dans une case et valide avec la touche <b>Entrée</b>. Pour une note, écris par exemple <i>Fa#</i> ou <i>Sib</i> ; pour un accord, <i>Lam</i> ou <i>Am</i>.</li>
+      <li>La case devient <b style="color:#2f7a4b">verte</b> si c'est juste, <b style="color:#c0392b">rouge</b> sinon. Lis alors le message à droite : il explique ce qui ne va pas.</li>
+      <li>Bloqué ? Clique sur <b>Hint</b> (?) : chaque clic donne un indice plus précis.</li>
+      <li>Quand toutes les cases sont vertes, clique sur <b>Done</b> (✔), puis sur « Exercice suivant ».</li>
+      <li>Clique sur les touches du clavier pour les entendre. « Écouter ma réponse » fait entendre ce que tu as écrit.</li>
+    </ul>
+  </section>
 </div>
 <script>
+var PARCOURS = [
+  {page: "gamme.html", lecon: "lecon_gamme.html", titre: "La gamme majeure",
+   texte: "Tons, demi-tons, dièses et bémols : construire la gamme majeure de n'importe quelle tonalité."},
+  {page: "accord.html", lecon: "lecon_accords.html", titre: "Les accords des degrés",
+   texte: "Construire l'accord de chaque degré d'une gamme et dire s'il est majeur, mineur ou diminué."},
+  {page: "transposition.html", lecon: "lecon_transposition.html", titre: "Transposer par les degrés",
+   texte: "Rejouer une suite d'accords dans une autre tonalité, en pensant en degrés."}
+];
 fetch("problemes.json").then(function (r) { return r.json(); }).then(function (liste) {
-  var titres = {"gamme.html": "1. Construire une gamme majeure", "accord.html": "2. L'accord d'un degré", "transposition.html": "3. Transposer par les degrés"};
-  var zone = document.getElementById("listes");
-  Object.keys(titres).forEach(function (page) {
-    var div = document.createElement("div"); div.className = "panneau"; div.style.marginBottom = "14px";
-    div.innerHTML = "<h2>" + titres[page] + "</h2>";
-    var ul = document.createElement("ul");
-    liste.filter(function (p) { return p.interface === page; }).forEach(function (p) {
-      var li = document.createElement("li"), a = document.createElement("a");
-      a.href = page + "?question_file=../CognitiveModel/" + p.fichier;
-      a.textContent = p.consigne; li.appendChild(a); ul.appendChild(li);
+  var zone = document.getElementById("parcours");
+  PARCOURS.forEach(function (pc, n) {
+    var exos = liste.filter(function (p) { return p.interface === pc.page; });
+    var div = document.createElement("div"); div.className = "carte";
+    var html = '<span class="etape">Parcours ' + (n + 1) + '</span><h2>' + pc.titre + '</h2><p>' + pc.texte + '</p>' +
+      '<a class="bouton-lecon" href="' + pc.lecon + '">1. Lire la leçon</a>' +
+      '<span class="etape">2. Exercices (' + exos.length + ')</span><ol>';
+    exos.forEach(function (p) {
+      html += '<li><a href="' + pc.page + '?question_file=../CognitiveModel/' + p.fichier + '">' + p.consigne + '</a></li>';
     });
-    div.appendChild(ul); zone.appendChild(div);
+    div.innerHTML = html + '</ol>';
+    zone.appendChild(div);
   });
 });
 </script>

@@ -57,7 +57,7 @@ rule GammeNoteApresTon {
     when {
         p: Probleme p.type === "gamme";
         c: Case c.genre === "deg" && !c.faite && !c.demiTon {nom: sel, rang: k};
-        avant: Case avant.genre === "deg" && avant.faite && avant.rang === k - 1;
+        not(autre: Case autre.genre === "deg" && !autre.faite && autre.rang < k);
     }
     then {
         var prec = noteDuDegre(p.tonique, k - 1);
@@ -80,7 +80,7 @@ rule GammeNoteApresDemiTon {
     when {
         p: Probleme p.type === "gamme";
         c: Case c.genre === "deg" && !c.faite && c.demiTon {nom: sel, rang: k};
-        avant: Case avant.genre === "deg" && avant.faite && avant.rang === k - 1;
+        not(autre: Case autre.genre === "deg" && !autre.faite && autre.rang < k);
     }
     then {
         var prec = noteDuDegre(p.tonique, k - 1);
@@ -104,7 +104,6 @@ rule BugTonAuLieuDuDemiTon {
     when {
         p: Probleme p.type === "gamme";
         c: Case c.genre === "deg" && !c.faite && c.demiTon {nom: sel, rang: k};
-        avant: Case avant.genre === "deg" && avant.faite && avant.rang === k - 1;
     }
     then {
         var faux = nomNote(transposerNote(noteDuDegre(p.tonique, k - 1), 2, 1));
@@ -123,7 +122,6 @@ rule BugDemiTonAuLieuDuTon {
     when {
         p: Probleme p.type === "gamme";
         c: Case c.genre === "deg" && !c.faite && !c.demiTon {nom: sel, rang: k};
-        avant: Case avant.genre === "deg" && avant.faite && avant.rang === k - 1;
     }
     then {
         var faux = nomNote(transposerNote(noteDuDegre(p.tonique, k - 1), 1, 1));
@@ -142,7 +140,6 @@ rule BugGammeEnharmonie {
     when {
         p: Probleme p.type === "gamme";
         c: Case c.genre === "deg" && !c.faite {nom: sel, rang: k};
-        avant: Case avant.genre === "deg" && avant.faite && avant.rang === k - 1;
     }
     then {
         var attendu = nomNote(noteDuDegre(p.tonique, k));
@@ -161,7 +158,6 @@ rule BugGammeAlterationOubliee {
     when {
         p: Probleme p.type === "gamme";
         c: Case c.genre === "deg" && !c.faite {nom: sel, rang: k};
-        avant: Case avant.genre === "deg" && avant.faite && avant.rang === k - 1;
     }
     then {
         var attendu = nomNote(noteDuDegre(p.tonique, k));
@@ -184,7 +180,7 @@ rule AccordFondamentale {
     when {
         p: Probleme p.type === "accord";
         c: Case c.genre === "acc" && !c.faite && c.nom === "fond" {nom: sel, rang: k};
-        avant: Case avant.genre === "acc" && avant.faite && avant.rang === k - 1;
+        not(autre: Case autre.genre === "acc" && !autre.faite && autre.rang < k);
     }
     then {
         var attendu = nomNote(noteDuDegre(p.tonique, p.degre));
@@ -225,7 +221,7 @@ rule AccordTierce {
     when {
         p: Probleme p.type === "accord";
         c: Case c.genre === "acc" && !c.faite && c.nom === "tierce" {nom: sel, rang: k};
-        avant: Case avant.genre === "acc" && avant.faite && avant.rang === k - 1;
+        not(autre: Case autre.genre === "acc" && !autre.faite && autre.rang < k);
     }
     then {
         var fond = noteDuDegre(p.tonique, p.degre);
@@ -248,7 +244,6 @@ rule BugTierceHorsGamme {
     when {
         p: Probleme p.type === "accord";
         c: Case c.genre === "acc" && !c.faite && c.nom === "tierce" {nom: sel, rang: k};
-        avant: Case avant.genre === "acc" && avant.faite && avant.rang === k - 1;
     }
     then {
         var fond = noteDuDegre(p.tonique, p.degre);
@@ -270,7 +265,6 @@ rule BugTierceSeconde {
     when {
         p: Probleme p.type === "accord";
         c: Case c.genre === "acc" && !c.faite && c.nom === "tierce" {nom: sel, rang: k};
-        avant: Case avant.genre === "acc" && avant.faite && avant.rang === k - 1;
     }
     then {
         var faux = nomNote(noteDuDegre(p.tonique, p.degre + 1));
@@ -289,7 +283,7 @@ rule AccordQuinte {
     when {
         p: Probleme p.type === "accord";
         c: Case c.genre === "acc" && !c.faite && c.nom === "quinte" {nom: sel, rang: k};
-        avant: Case avant.genre === "acc" && avant.faite && avant.rang === k - 1;
+        not(autre: Case autre.genre === "acc" && !autre.faite && autre.rang < k);
     }
     then {
         var tierce = noteDuDegre(p.tonique, p.degre + 2);
@@ -312,7 +306,6 @@ rule BugQuinteJuste {
     when {
         p: Probleme p.type === "accord" && qualiteDuDegre(p.tonique, p.degre) === "diminué";
         c: Case c.genre === "acc" && !c.faite && c.nom === "quinte" {nom: sel, rang: k};
-        avant: Case avant.genre === "acc" && avant.faite && avant.rang === k - 1;
     }
     then {
         var faux = nomNote(transposerNote(noteDuDegre(p.tonique, p.degre), 7, 4));
@@ -331,7 +324,7 @@ rule AccordQualite {
     when {
         p: Probleme p.type === "accord";
         c: Case c.genre === "acc" && !c.faite && c.nom === "qualite" {nom: sel, rang: k};
-        avant: Case avant.genre === "acc" && avant.faite && avant.rang === k - 1;
+        not(autre: Case autre.genre === "acc" && !autre.faite && autre.rang < k);
     }
     then {
         var a = accordDuDegre(p.tonique, p.degre);
@@ -355,7 +348,6 @@ rule BugMauvaiseQualite {
     when {
         p: Probleme p.type === "accord";
         c: Case c.genre === "acc" && !c.faite && c.nom === "qualite" {nom: sel, rang: k};
-        avant: Case avant.genre === "acc" && avant.faite && avant.rang === k - 1;
     }
     then {
         var a = accordDuDegre(p.tonique, p.degre);
@@ -376,7 +368,7 @@ rule AccordNom {
     when {
         p: Probleme p.type === "accord";
         c: Case c.genre === "acc" && !c.faite && c.nom === "nom" {nom: sel, rang: k};
-        avant: Case avant.genre === "acc" && avant.faite && avant.rang === k - 1;
+        not(autre: Case autre.genre === "acc" && !autre.faite && autre.rang < k);
     }
     then {
         var attendu = nomAccordDuDegre(p.tonique, p.degre);
@@ -398,7 +390,6 @@ rule BugNomSansQualite {
     when {
         p: Probleme p.type === "accord";
         c: Case c.genre === "acc" && !c.faite && c.nom === "nom" {nom: sel, rang: k};
-        avant: Case avant.genre === "acc" && avant.faite && avant.rang === k - 1;
     }
     then {
         var attendu = nomAccordDuDegre(p.tonique, p.degre);
@@ -423,7 +414,7 @@ rule TranspositionAccord {
     when {
         p: Probleme p.type === "transposition";
         c: Case c.genre === "tr" && !c.faite {nom: sel, rang: k, degre: d};
-        avant: Case avant.genre === "tr" && avant.faite && avant.rang === k - 1;
+        not(autre: Case autre.genre === "tr" && !autre.faite && autre.rang < k);
     }
     then {
         var attendu = nomAccordDuDegre(p.cible, d);
@@ -445,7 +436,6 @@ rule BugPasTranspose {
     when {
         p: Probleme p.type === "transposition";
         c: Case c.genre === "tr" && !c.faite {nom: sel, rang: k, degre: d};
-        avant: Case avant.genre === "tr" && avant.faite && avant.rang === k - 1;
     }
     then {
         var faux = nomAccordDuDegre(p.tonique, d);
@@ -464,7 +454,6 @@ rule BugTranspositionQualitePerdue {
     when {
         p: Probleme p.type === "transposition";
         c: Case c.genre === "tr" && !c.faite {nom: sel, rang: k, degre: d};
-        avant: Case avant.genre === "tr" && avant.faite && avant.rang === k - 1;
     }
     then {
         var attendu = nomAccordDuDegre(p.cible, d);
@@ -491,8 +480,170 @@ rule Termine {
         not(c: Case !c.faite);
     }
     then {
-        assert(new Hint("Toutes les cases sont remplies. Clique sur « Terminé »."));
+        assert(new Hint("Toutes les cases sont justes. Clique sur le bouton Done (✔) pour terminer l'exercice."));
         if (checkSAI({selection: "done", action: "ButtonPressed", input: ENTREE_BOUTON})) {
+            setSuccessOrBugMsg("Bravo, exercice terminé ! Clique sur « Exercice suivant » en haut de la page.");
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
+// ===== RÈGLES « EN AVANCE » : générées par outils/regles_en_avance.py, ne pas modifier à la main =====
+// Même vérification que la règle correcte, pour une case remplie avant une case précédente.
+
+rule GammeNoteApresTonEnAvance {
+    salience: 9;
+    when {
+        p: Probleme p.type === "gamme";
+        c: Case c.genre === "deg" && !c.faite && !c.demiTon {nom: sel, rang: k};
+        autre: Case autre.genre === "deg" && !autre.faite && autre.rang < k;
+    }
+    then {
+        var prec = noteDuDegre(p.tonique, k - 1);
+        var attendu = nomNote(noteDuDegre(p.tonique, k));
+        if (checkSAI({selection: sel, action: "UpdateTextField", input: attendu},
+                     function (s, t) { return memeNote(s.input, t.input); })) {
+            modify(c, "faite", true);
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
+rule GammeNoteApresDemiTonEnAvance {
+    salience: 9;
+    when {
+        p: Probleme p.type === "gamme";
+        c: Case c.genre === "deg" && !c.faite && c.demiTon {nom: sel, rang: k};
+        autre: Case autre.genre === "deg" && !autre.faite && autre.rang < k;
+    }
+    then {
+        var prec = noteDuDegre(p.tonique, k - 1);
+        var attendu = nomNote(noteDuDegre(p.tonique, k));
+        if (checkSAI({selection: sel, action: "UpdateTextField", input: attendu},
+                     function (s, t) { return memeNote(s.input, t.input); })) {
+            modify(c, "faite", true);
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
+rule AccordFondamentaleEnAvance {
+    salience: 9;
+    when {
+        p: Probleme p.type === "accord";
+        c: Case c.genre === "acc" && !c.faite && c.nom === "fond" {nom: sel, rang: k};
+        autre: Case autre.genre === "acc" && !autre.faite && autre.rang < k;
+    }
+    then {
+        var attendu = nomNote(noteDuDegre(p.tonique, p.degre));
+        if (checkSAI({selection: sel, action: "UpdateTextField", input: attendu},
+                     function (s, t) { return memeNote(s.input, t.input); })) {
+            modify(c, "faite", true);
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
+rule AccordTierceEnAvance {
+    salience: 9;
+    when {
+        p: Probleme p.type === "accord";
+        c: Case c.genre === "acc" && !c.faite && c.nom === "tierce" {nom: sel, rang: k};
+        autre: Case autre.genre === "acc" && !autre.faite && autre.rang < k;
+    }
+    then {
+        var fond = noteDuDegre(p.tonique, p.degre);
+        var attendu = nomNote(noteDuDegre(p.tonique, p.degre + 2));
+        if (checkSAI({selection: sel, action: "UpdateTextField", input: attendu},
+                     function (s, t) { return memeNote(s.input, t.input); })) {
+            modify(c, "faite", true);
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
+rule AccordQuinteEnAvance {
+    salience: 9;
+    when {
+        p: Probleme p.type === "accord";
+        c: Case c.genre === "acc" && !c.faite && c.nom === "quinte" {nom: sel, rang: k};
+        autre: Case autre.genre === "acc" && !autre.faite && autre.rang < k;
+    }
+    then {
+        var tierce = noteDuDegre(p.tonique, p.degre + 2);
+        var attendu = nomNote(noteDuDegre(p.tonique, p.degre + 4));
+        if (checkSAI({selection: sel, action: "UpdateTextField", input: attendu},
+                     function (s, t) { return memeNote(s.input, t.input); })) {
+            modify(c, "faite", true);
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
+rule AccordQualiteEnAvance {
+    salience: 9;
+    when {
+        p: Probleme p.type === "accord";
+        c: Case c.genre === "acc" && !c.faite && c.nom === "qualite" {nom: sel, rang: k};
+        autre: Case autre.genre === "acc" && !autre.faite && autre.rang < k;
+    }
+    then {
+        var a = accordDuDegre(p.tonique, p.degre);
+        var attendu = qualiteDuDegre(p.tonique, p.degre);
+        var dt = mod12(hauteur(a[1]) - hauteur(a[0]));
+        if (checkSAI({selection: sel, action: "UpdateTextField", input: attendu},
+                     function (s, t) { return memeQualite(s.input, t.input); })) {
+            modify(c, "faite", true);
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
+rule AccordNomEnAvance {
+    salience: 9;
+    when {
+        p: Probleme p.type === "accord";
+        c: Case c.genre === "acc" && !c.faite && c.nom === "nom" {nom: sel, rang: k};
+        autre: Case autre.genre === "acc" && !autre.faite && autre.rang < k;
+    }
+    then {
+        var attendu = nomAccordDuDegre(p.tonique, p.degre);
+        if (checkSAI({selection: sel, action: "UpdateTextField", input: attendu},
+                     function (s, t) { return memeAccord(s.input, t.input); })) {
+            modify(c, "faite", true);
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
+rule TranspositionAccordEnAvance {
+    salience: 9;
+    when {
+        p: Probleme p.type === "transposition";
+        c: Case c.genre === "tr" && !c.faite {nom: sel, rang: k, degre: d};
+        autre: Case autre.genre === "tr" && !autre.faite && autre.rang < k;
+    }
+    then {
+        var attendu = nomAccordDuDegre(p.cible, d);
+        if (checkSAI({selection: sel, action: "UpdateTextField", input: attendu},
+                     function (s, t) { return memeAccord(s.input, t.input); })) {
+            modify(c, "faite", true);
             halt();
         } else {
             backtrack();

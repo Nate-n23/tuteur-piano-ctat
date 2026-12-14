@@ -47,3 +47,49 @@ header.titre .module { color: var(--doux); font-size: 14px; }
 .source b { color: var(--bleu); }
 .index ul { line-height: 1.9; }
 .index a { color: var(--bleu); }
+
+/* ---- Navigation ---- */
+.nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.nav .lien { color: var(--bleu); text-decoration: none; border: 1px solid var(--trait); background: var(--carte);
+  border-radius: 8px; padding: 6px 12px; font-size: 14px; }
+.nav .lien:hover { border-color: var(--bleu); }
+.nav .suivant { margin-left: auto; background: var(--bleu); color: #fff; border-color: var(--bleu); }
+.nav .progression { color: var(--doux); font-size: 14px; }
+
+/* ---- Leçons ---- */
+.lecon { max-width: 860px; }
+.lecon h1 { font-size: 28px; margin: 4px 0 6px; }
+.lecon .chapeau { color: var(--doux); font-size: 17px; margin: 0 0 16px; }
+.lecon section { background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; padding: 16px 20px; margin-bottom: 14px; }
+.lecon section h2 { font-size: 19px; margin: 0 0 8px; }
+.lecon p, .lecon li { font-size: 16px; line-height: 1.55; }
+.lecon .regle { border-left: 4px solid var(--accent); background: var(--accent-clair); padding: 10px 14px; border-radius: 6px; font-size: 17px; }
+.lecon table { border-collapse: collapse; margin: 8px 0; font-size: 15px; }
+.lecon th, .lecon td { border: 1px solid var(--trait); padding: 6px 10px; text-align: center; }
+.lecon th { background: #efe9dc; font-weight: 600; }
+.lecon td.fort { color: var(--accent); font-weight: 700; }
+.ecoute { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 2px; }
+.ecoute button { cursor: pointer; border: 1px solid var(--bleu); color: var(--bleu); background: #fff; border-radius: 18px;
+  padding: 6px 12px; font-size: 14px; }
+.ecoute button:hover { background: #eef3f8; }
+.clavier-fixe { position: sticky; top: 0; z-index: 5; background: var(--fond); padding: 8px 0 10px; }
+.clavier-fixe .panneau { padding: 10px 14px; }
+details.quiz { border: 1px solid var(--trait); border-radius: 8px; padding: 8px 12px; margin: 6px 0; background: #fff; }
+details.quiz summary { cursor: pointer; font-size: 16px; }
+details.quiz p { margin: 6px 0 2px; color: var(--ok); font-weight: 600; }
+.formule { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+.formule span { min-width: 44px; text-align: center; padding: 6px 8px; border-radius: 6px; background: #e6eef7; color: var(--bleu); font-weight: 700; }
+.formule span.demi { background: var(--accent-clair); color: var(--accent); }
+.cta { display: inline-block; margin: 6px 0 20px; background: var(--accent); color: #fff; text-decoration: none; border-radius: 10px; padding: 12px 20px; font-size: 17px; font-weight: 600; }
+
+/* ---- Accueil ---- */
+.parcours { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin: 14px 0; }
+.parcours .carte { background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.parcours .carte h2 { margin: 0; font-size: 19px; }
+.parcours .carte p { margin: 0; color: var(--doux); font-size: 15px; line-height: 1.45; }
+.parcours .etape { font-size: 12px; text-transform: uppercase; letter-spacing: .8px; color: var(--accent); font-weight: 700; }
+.parcours .bouton-lecon { display: block; text-align: center; background: var(--accent); color: #fff; text-decoration: none; border-radius: 8px; padding: 10px; font-weight: 600; }
+.parcours ol { margin: 0; padding-left: 20px; }
+.parcours ol a { color: var(--bleu); font-size: 15px; line-height: 1.8; }
+.mode-emploi ul { margin: 6px 0 0; padding-left: 20px; }
+.mode-emploi li { font-size: 15px; line-height: 1.6; }

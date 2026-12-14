@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 2 · Les accords des degrés · Tuteur de piano</title>
+<link rel="stylesheet" href="piano.css">
+<script src="piano.js"></script>
+</head>
+<body>
+<div id="container" class="lecon">
+  <nav class="nav"><a class="lien" href="index.html">← Accueil</a><a class="lien suivant" href="accord.html?question_file=../CognitiveModel/accord_do_1.nools">Commencer les exercices →</a></nav>
+  <h1>Leçon 2 · Les accords des degrés</h1>
+  <p class="chapeau">Comment construire l'accord de n'importe quel degré d'une gamme, et savoir s'il est majeur, mineur ou diminué. Il faut connaître la gamme majeure (leçon 1).</p>
+  <div class="clavier-fixe"><div class="panneau"><div id="clavier" class="clavier"></div></div></div>
+  <section>
+    <h2>Qu'est-ce qu'un accord ?</h2>
+    <p>Un accord, c'est <b>3 notes jouées ensemble</b>. Pour le construire sur un degré de la gamme, on prend ce degré (la <b>fondamentale</b>), on <b>saute une note</b> (on obtient la <b>tierce</b>), puis on <b>saute encore une note</b> (la <b>quinte</b>).</p>
+    <p class="regle">Accord = notes <b>1 – 3 – 5</b> à partir de la fondamentale, <b>en restant dans la gamme</b>.</p>
+  </section>
+  <section>
+    <h2>Exemple : l'accord du degré 1 en Do</h2>
+    <p>Gamme de Do : <b>Do</b> – (Ré) – <b>Mi</b> – (Fa) – <b>Sol</b> – La – Si. L'accord du degré 1 est <b>Do – Mi – Sol</b>.</p>
+    <div class="ecoute"><button type="button" onclick="Piano.jouerNotes(['Do','Mi','Sol'])">▶ Note par note</button><button type="button" onclick="Piano.jouerNotes(['Do','Mi','Sol'],'accord')">▶ Ensemble</button></div>
+  </section>
+  <section>
+    <h2>Exemple : l'accord du degré 6 en Do</h2>
+    <p>On part du degré 6, La, et on saute une note à chaque fois : <b>La</b> – (Si) – <b>Do</b> – (Ré) – <b>Mi</b>. L'accord est <b>La – Do – Mi</b>.</p>
+    <div class="ecoute"><button type="button" onclick="Piano.jouerNotes(['La','Do','Mi'])">▶ Note par note</button><button type="button" onclick="Piano.jouerNotes(['La','Do','Mi'],'accord')">▶ Ensemble</button></div>
+    <p>Compare avec l'accord du degré 1 : le premier sonne clair, le second plus sombre. C'est la différence entre <b>majeur</b> et <b>mineur</b>.</p>
+  </section>
+  <section>
+    <h2>Majeur, mineur, diminué</h2>
+    <p>On compte les demi-tons à partir de la fondamentale :</p>
+    <table><tr><th>Jusqu'à la tierce</th><th>Jusqu'à la quinte</th><th>Qualité</th><th>On écrit</th><th>Exemple</th></tr><tr><td>4 demi-tons</td><td>7 demi-tons</td><td class="fort">majeur</td><td>Do</td><td>Do – Mi – Sol</td></tr><tr><td>3 demi-tons</td><td>7 demi-tons</td><td class="fort">mineur</td><td>Lam</td><td>La – Do – Mi</td></tr><tr><td>3 demi-tons</td><td>6 demi-tons</td><td class="fort">diminué</td><td>Si dim</td><td>Si – Ré – Fa</td></tr></table>
+    <div class="ecoute"><button type="button" onclick="Piano.jouerNotes(['Do','Mi','Sol'],'accord')">▶ Do majeur</button><button type="button" onclick="Piano.jouerNotes(['La','Do','Mi'],'accord')">▶ La mineur</button><button type="button" onclick="Piano.jouerNotes(['Si','Ré','Fa'],'accord')">▶ Si diminué</button></div>
+  </section>
+  <section>
+    <h2>La règle à retenir</h2>
+    <p>Dans <b>toutes</b> les gammes majeures, chaque degré a toujours la même qualité :</p>
+    <table><tr><th>Degré</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr><tr><td>Qualité</td><td>majeur</td><td>mineur</td><td>mineur</td><td>majeur</td><td>majeur</td><td>mineur</td><td>diminué</td></tr><tr><td>En Do</td><td>Do</td><td>Rém</td><td>Mim</td><td>Fa</td><td>Sol</td><td>Lam</td><td>Si dim</td></tr></table>
+    <div class="ecoute"><button type="button" onclick="Piano.jouerGrille(['Do','Rém','Mim','Fa','Sol','Lam','Sidim'])">▶ Les 7 accords de Do</button></div>
+    <p>Beaucoup de partitions utilisent des lettres : Do = C, Ré = D, Mi = E, Fa = F, Sol = G, La = A, Si = B. « Lam » s'écrit donc aussi <b>Am</b>, et « Si dim » <b>Bdim</b>. Le tuteur accepte les deux écritures.</p>
+  </section>
+  <section>
+    <h2>Je vérifie</h2>
+    <details class="quiz"><summary>Quelles sont les notes de l'accord du degré 4 en Do ?</summary><p>Fa – La – Do (Fa majeur).</p></details>
+    <details class="quiz"><summary>Le degré 2 d'une gamme majeure donne-t-il un accord majeur ou mineur ?</summary><p>Mineur (en Do : Rém).</p></details>
+    <details class="quiz"><summary>Combien de demi-tons entre la fondamentale et la tierce d'un accord mineur ?</summary><p>3 demi-tons.</p></details>
+    <details class="quiz"><summary>Quel est l'accord du degré 6 en Sol majeur ?</summary><p>Mim : Mi – Sol – Si.</p></details>
+  </section>
+  <a class="cta" href="accord.html?question_file=../CognitiveModel/accord_do_1.nools">Commencer les exercices →</a>
+</div>
+</body>
+</html>
