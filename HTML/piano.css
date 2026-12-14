@@ -93,3 +93,5 @@ details.quiz p { margin: 6px 0 2px; color: var(--ok); font-weight: 600; }
 .parcours ol a { color: var(--bleu); font-size: 15px; line-height: 1.8; }
 .mode-emploi ul { margin: 6px 0 0; padding-left: 20px; }
 .mode-emploi li { font-size: 15px; line-height: 1.6; }
+.nav .suivant.pret { animation: appel 1s ease-in-out 4; box-shadow: 0 0 0 3px rgba(31,78,121,.25); }
+@keyframes appel { 50% { transform: scale(1.07); } }

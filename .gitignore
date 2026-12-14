@@ -3,3 +3,4 @@ package-lock.json
 *.zip
 __pycache__/
 .DS_Store
+HTML/lib/

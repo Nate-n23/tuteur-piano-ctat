@@ -186,6 +186,36 @@
     }).catch(function () {});
   }
 
+  // ---------- fin d'exercice : CTAT affiche un message en anglais, on le remplace ----------
+  // On parcourt toute la page (y compris zones de texte, iframes et shadow DOM), car on ne sait
+  // pas où le composant CTATHintWindow place son texte, ni s'il remplace son élément.
+  var FIN_FR = "Bravo, exercice terminé ! Clique sur « Exercice suivant » en haut de la page.";
+  var FIN_EN = /congratulations|you are done/i;
+  function remplacerFin(racine, etat) {
+    var w = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, null, false), n;
+    while ((n = w.nextNode())) {
+      if (n.nodeType === 3) {
+        if (FIN_EN.test(n.nodeValue)) { n.nodeValue = etat.vu ? "" : FIN_FR; etat.vu = true; }
+        continue;
+      }
+      if (n.tagName === "TEXTAREA" && FIN_EN.test(n.value)) { n.value = FIN_FR; etat.vu = true; }
+      if (n.shadowRoot) remplacerFin(n.shadowRoot, etat);
+      if (n.tagName === "IFRAME") { try { if (n.contentDocument && n.contentDocument.body) remplacerFin(n.contentDocument.body, etat); } catch (e) {} }
+    }
+    return etat.vu;
+  }
+  function surveillerFin() {
+    setInterval(function () {
+      if (document.body && remplacerFin(document.body, {vu: false})) exerciceTermine();
+    }, 300);
+  }
+  function exerciceTermine() {
+    var s = document.getElementById("nav-suivant");
+    if (s) s.classList.add("pret");
+    var prog = document.getElementById("nav-progression");
+    if (prog && prog.textContent.indexOf("✓") < 0) prog.textContent += " · terminé ✓";
+  }
+
   // Sans CTAT (aperçu hors ligne), on place de simples champs pour pouvoir essayer l'interface
   function modeApercu() {
     if (window.CTATTutor || window.CTAT || document.querySelector(".CTATTextInput input")) return;
@@ -206,6 +236,7 @@
     document.addEventListener("change", rafraichir, true);
     document.addEventListener("focusout", rafraichir, true);
     setTimeout(modeApercu, 1500);
+    surveillerFin();
 
     var q = param("question_file");
     navigation(q);

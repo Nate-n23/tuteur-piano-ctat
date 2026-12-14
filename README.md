@@ -86,18 +86,25 @@ gamme, l'accord ou la grille. Le clavier ne fait pas partie du traçage : seules
 
 ## 3. Lancer le tuteur
 
-Sous Linux : `./lancer.sh` (ouvre le navigateur sur la page d'accueil). Sinon :
+Sous Linux : `./lancer.sh` (ouvre le navigateur sur la page d'accueil).
+Sous Windows ou macOS : `python serveur.py` dans le dossier `PianoTuteur`, puis ouvrir
+`http://localhost:8000/HTML/index.html`.
 
-1. Installer CTAT (wiki CMUCTAT, page Quick Start) ou demander l'accès à la version web
-   (tutorshop-support). Les pages chargent les bibliothèques CTAT depuis
-   `https://cdn.ctat.cs.cmu.edu/releases/latest/` : il faut une connexion internet.
-2. Servir le dossier `PianoTuteur` avec un serveur web local, par exemple :
-   `python serveur.py` dans le dossier `PianoTuteur` (serveur sans cache : chaque rechargement voit la dernière version).
-3. Ouvrir `http://localhost:8000/HTML/index.html` et choisir un problème. Chaque lien a la
-   forme `gamme.html?question_file=../CognitiveModel/gamme_fa.nools` : c'est ce paramètre qui
-   indique à CTAT le modèle à charger (format donné par la documentation du traceur Nools).
-4. Pour TutorShop : zipper le paquet (HTML + CognitiveModel) et créer un ensemble de problèmes
-   avec les 24 fichiers .nools, dans l'ordre de `problemes.json`.
+Toujours passer par `serveur.py` (pas par `python -m http.server`) :
+- il empêche le navigateur de garder d'anciennes versions des fichiers en cache ;
+- il rend CTAT disponible **hors ligne**. Les pages chargent CTAT depuis `HTML/lib/`. Quand un
+  fichier n'y est pas encore, le serveur le télécharge une fois depuis
+  `https://cdn.ctat.cs.cmu.edu/releases/latest/` et l'enregistre. Il suffit donc d'ouvrir une
+  fois chaque type d'exercice avec internet (cliquer aussi sur Hint et Done) ; ensuite le
+  tuteur marche sans connexion. `HTML/lib/` n'est pas versionné : CTAT est gratuit pour
+  l'usage académique, mais on ne le redistribue pas dans un dépôt public.
+
+Chaque lien d'exercice a la forme `gamme.html?question_file=../CognitiveModel/gamme_fa.nools` :
+c'est ce paramètre qui indique à CTAT le modèle à charger (format de la documentation du
+traceur Nools).
+
+Pour TutorShop : zipper le paquet (HTML avec `lib/`, CognitiveModel) et créer un ensemble de
+problèmes avec les 24 fichiers .nools, dans l'ordre de `problemes.json`.
 
 ## 4. Tester sans CTAT
 
