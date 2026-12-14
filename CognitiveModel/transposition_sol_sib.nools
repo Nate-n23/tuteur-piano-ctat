@@ -1,0 +1,10 @@
+// Problème généré par outils/generer_problemes.py — ne pas modifier à la main
+import("competences_transposition.nools");
+import("regles.nools");
+
+global TYPE = "transposition";
+global TONIQUE = "Sol";
+global DEGRE = 0;
+global CIBLE = "Sib";
+global PROGRESSION = "1-5-6-4";
+global CONSIGNE = "Transpose la grille 1-5-6-4 de Sol majeur vers Sib majeur.";

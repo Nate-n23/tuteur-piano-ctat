@@ -1,0 +1,54 @@
+// =====================================================================
+//  types.nools : types de faits du modèle
+// =====================================================================
+
+// --- Types exigés par le traceur de modèle JavaScript de CTAT ---
+define StudentValues {
+    selection: null,
+    action: null,
+    input: null,
+    constructor: function (s, a, i) { this.selection = s; this.action = a; this.input = i; }
+}
+define TPA {
+    selection: null,
+    action: null,
+    input: null,
+    constructor: function (s, a, i) { this.selection = s; this.action = a; this.input = i; }
+}
+define Hint {
+    precedence: 0,
+    msg: "",
+    constructor: function (m, optPrecedence) { this.msg = m; this.precedence = optPrecedence || 0; }
+}
+
+// --- Types propres au tuteur de piano ---
+
+// Le problème posé.  type : "gamme" | "accord" | "transposition"
+define Probleme {
+    type: "",
+    tonique: "",       // tonalité de travail (ou tonalité de départ pour la transposition)
+    degre: 0,          // degré demandé (problèmes "accord")
+    cible: "",         // tonalité d'arrivée (problèmes "transposition")
+    constructor: function (type, tonique, degre, cible) {
+        this.type = type; this.tonique = tonique; this.degre = degre; this.cible = cible;
+    }
+}
+
+// Une case de l'interface à remplir par l'élève.
+//  nom   : id du composant HTML (= la "selection" du SAI)
+//  genre : "deg" (gamme), "acc" (accord), "tr" (transposition)
+//  rang  : ordre de remplissage ; la case de rang 0/1 déjà faite sert de point de départ
+//  degre : degré concerné (gamme : degré de la note ; transposition : degré de l'accord)
+//  demiTon : vrai si la note est à un demi-ton du degré précédent (gamme)
+define Case {
+    nom: "",
+    genre: "",
+    rang: 0,
+    degre: 0,
+    demiTon: false,
+    faite: false,
+    constructor: function (nom, genre, rang, degre, demiTon, faite) {
+        this.nom = nom; this.genre = genre; this.rang = rang; this.degre = degre;
+        this.demiTon = demiTon; this.faite = faite;
+    }
+}

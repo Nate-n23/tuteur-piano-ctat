@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'accord d'un degré · Tuteur de piano</title>
+<!-- CTAT : composants, traceur de modèle Nools (ordre imposé par la documentation CTAT) -->
+<link rel="stylesheet" type="text/css" href="https://cdn.ctat.cs.cmu.edu/releases/latest/CTAT.css">
+<script src="https://cdn.ctat.cs.cmu.edu/releases/latest/jquery.min.js"></script>
+<script src="https://cdn.ctat.cs.cmu.edu/releases/latest/nools.js"></script>
+<script src="https://cdn.ctat.cs.cmu.edu/releases/latest/ctat.min.js"></script>
+<script src="https://cdn.ctat.cs.cmu.edu/releases/latest/ctatloader.js"></script>
+<link rel="stylesheet" href="piano.css">
+<script src="piano.js"></script>
+</head>
+<body>
+<div id="container">
+  <header class="titre"><h1>Tuteur de piano · L'accord d'un degré</h1><span class="module">Curriculum piano d'église · semaines 4 et 6</span></header>
+  <div class="consigne"><span id="consigne-texte">Chargement du problème…</span><span class="aide">Remplis les cases dans l'ordre. Qualité : majeur, mineur ou diminué. Nom : par exemple Rém, Sol, Si dim.</span></div>
+  <div class="ligne">
+    <div>
+      <div class="grille larges">
+        <div class="case"><label>Fondamentale</label><div id="fond" class="CTATTextInput" tabindex="1"></div></div>
+        <div class="case"><label>Tierce</label><div id="tierce" class="CTATTextInput" tabindex="2"></div></div>
+        <div class="case"><label>Quinte</label><div id="quinte" class="CTATTextInput" tabindex="3"></div></div>
+        <div class="case"><label>Qualité</label><div id="qualite" class="CTATTextInput" tabindex="4"></div></div>
+        <div class="case"><label>Nom</label><div id="nom" class="CTATTextInput" tabindex="5"></div></div>
+      </div>
+      <div class="panneau">
+        <h2>Clavier</h2>
+        <div id="clavier" class="clavier"></div>
+        <div class="legende">Clique sur une touche pour l'entendre. Les notes que tu écris s'allument en orange.</div>
+        <div class="boutons">
+          <button id="ecouter" class="bouton" type="button">▶ Écouter ma réponse</button>
+          <div id="hint" class="CTATHintButton"></div>
+          <div id="done" class="CTATDoneButton" tabindex="99"></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="panneau"><h2>Indices et messages</h2><div id="HintWindow" class="CTATHintWindow"></div></div>
+      <div class="panneau" style="margin-top:14px"><h2>Mes compétences</h2><div id="skills" class="CTATSkillWindow"></div></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

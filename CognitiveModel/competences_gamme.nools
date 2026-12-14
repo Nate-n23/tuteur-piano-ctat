@@ -1,0 +1,11 @@
+// =====================================================================
+//  competences_gamme.nools : compétences suivies pour les problèmes « gamme »
+//  Chaque compétence est créditée quand la règle correcte associée
+//  (ruleName) s'applique sur le chemin de l'élève.
+// =====================================================================
+global skill_definitions = [
+    {skillName: "gamme_ton", category: "piano", ruleName: "GammeNoteApresTon", opportunities: 1,
+     label: "Gamme : ton", description: "Trouver la note située un ton au-dessus du degré précédent"},
+    {skillName: "gamme_demi_ton", category: "piano", ruleName: "GammeNoteApresDemiTon", opportunities: 1,
+     label: "Gamme : demi-ton", description: "Placer le demi-ton entre les degrés 3 et 4"}
+];

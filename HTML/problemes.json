@@ -1,0 +1,168 @@
+[
+ {
+  "fichier": "gamme_do.nools",
+  "interface": "gamme.html",
+  "consigne": "Construis la gamme de Do majeur. Le degré 1 (Do) est donné.",
+  "tonique": "Do"
+ },
+ {
+  "fichier": "gamme_sol.nools",
+  "interface": "gamme.html",
+  "consigne": "Construis la gamme de Sol majeur. Le degré 1 (Sol) est donné.",
+  "tonique": "Sol"
+ },
+ {
+  "fichier": "gamme_fa.nools",
+  "interface": "gamme.html",
+  "consigne": "Construis la gamme de Fa majeur. Le degré 1 (Fa) est donné.",
+  "tonique": "Fa"
+ },
+ {
+  "fichier": "gamme_re.nools",
+  "interface": "gamme.html",
+  "consigne": "Construis la gamme de Ré majeur. Le degré 1 (Ré) est donné.",
+  "tonique": "Ré"
+ },
+ {
+  "fichier": "gamme_sib.nools",
+  "interface": "gamme.html",
+  "consigne": "Construis la gamme de Sib majeur. Le degré 1 (Sib) est donné.",
+  "tonique": "Sib"
+ },
+ {
+  "fichier": "gamme_la.nools",
+  "interface": "gamme.html",
+  "consigne": "Construis la gamme de La majeur. Le degré 1 (La) est donné.",
+  "tonique": "La"
+ },
+ {
+  "fichier": "gamme_mib.nools",
+  "interface": "gamme.html",
+  "consigne": "Construis la gamme de Mib majeur. Le degré 1 (Mib) est donné.",
+  "tonique": "Mib"
+ },
+ {
+  "fichier": "accord_do_1.nools",
+  "interface": "accord.html",
+  "consigne": "Construis l'accord du degré 1 (I) dans la tonalité de Do majeur.",
+  "tonique": "Do",
+  "degre": 1
+ },
+ {
+  "fichier": "accord_do_4.nools",
+  "interface": "accord.html",
+  "consigne": "Construis l'accord du degré 4 (IV) dans la tonalité de Do majeur.",
+  "tonique": "Do",
+  "degre": 4
+ },
+ {
+  "fichier": "accord_do_5.nools",
+  "interface": "accord.html",
+  "consigne": "Construis l'accord du degré 5 (V) dans la tonalité de Do majeur.",
+  "tonique": "Do",
+  "degre": 5
+ },
+ {
+  "fichier": "accord_do_6.nools",
+  "interface": "accord.html",
+  "consigne": "Construis l'accord du degré 6 (vi) dans la tonalité de Do majeur.",
+  "tonique": "Do",
+  "degre": 6
+ },
+ {
+  "fichier": "accord_do_2.nools",
+  "interface": "accord.html",
+  "consigne": "Construis l'accord du degré 2 (ii) dans la tonalité de Do majeur.",
+  "tonique": "Do",
+  "degre": 2
+ },
+ {
+  "fichier": "accord_do_3.nools",
+  "interface": "accord.html",
+  "consigne": "Construis l'accord du degré 3 (iii) dans la tonalité de Do majeur.",
+  "tonique": "Do",
+  "degre": 3
+ },
+ {
+  "fichier": "accord_sol_6.nools",
+  "interface": "accord.html",
+  "consigne": "Construis l'accord du degré 6 (vi) dans la tonalité de Sol majeur.",
+  "tonique": "Sol",
+  "degre": 6
+ },
+ {
+  "fichier": "accord_sol_2.nools",
+  "interface": "accord.html",
+  "consigne": "Construis l'accord du degré 2 (ii) dans la tonalité de Sol majeur.",
+  "tonique": "Sol",
+  "degre": 2
+ },
+ {
+  "fichier": "accord_fa_4.nools",
+  "interface": "accord.html",
+  "consigne": "Construis l'accord du degré 4 (IV) dans la tonalité de Fa majeur.",
+  "tonique": "Fa",
+  "degre": 4
+ },
+ {
+  "fichier": "accord_re_6.nools",
+  "interface": "accord.html",
+  "consigne": "Construis l'accord du degré 6 (vi) dans la tonalité de Ré majeur.",
+  "tonique": "Ré",
+  "degre": 6
+ },
+ {
+  "fichier": "accord_do_7.nools",
+  "interface": "accord.html",
+  "consigne": "Construis l'accord du degré 7 (vii°) dans la tonalité de Do majeur.",
+  "tonique": "Do",
+  "degre": 7
+ },
+ {
+  "fichier": "accord_sib_2.nools",
+  "interface": "accord.html",
+  "consigne": "Construis l'accord du degré 2 (ii) dans la tonalité de Sib majeur.",
+  "tonique": "Sib",
+  "degre": 2
+ },
+ {
+  "fichier": "transposition_do_re.nools",
+  "interface": "transposition.html",
+  "consigne": "Transpose la grille 1-6-4-5 de Do majeur vers Ré majeur.",
+  "tonique": "Do",
+  "cible": "Ré",
+  "progression": "1-6-4-5"
+ },
+ {
+  "fichier": "transposition_do_sol.nools",
+  "interface": "transposition.html",
+  "consigne": "Transpose la grille 1-4-5-1 de Do majeur vers Sol majeur.",
+  "tonique": "Do",
+  "cible": "Sol",
+  "progression": "1-4-5-1"
+ },
+ {
+  "fichier": "transposition_do_fa.nools",
+  "interface": "transposition.html",
+  "consigne": "Transpose la grille 1-6-2-5 de Do majeur vers Fa majeur.",
+  "tonique": "Do",
+  "cible": "Fa",
+  "progression": "1-6-2-5"
+ },
+ {
+  "fichier": "transposition_sol_sib.nools",
+  "interface": "transposition.html",
+  "consigne": "Transpose la grille 1-5-6-4 de Sol majeur vers Sib majeur.",
+  "tonique": "Sol",
+  "cible": "Sib",
+  "progression": "1-5-6-4"
+ },
+ {
+  "fichier": "transposition_do_mib.nools",
+  "interface": "transposition.html",
+  "consigne": "Transpose la grille 1-4-6-5 de Do majeur vers Mib majeur.",
+  "tonique": "Do",
+  "cible": "Mib",
+  "progression": "1-4-6-5"
+ }
+]

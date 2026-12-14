@@ -1,0 +1,10 @@
+// Problème généré par outils/generer_problemes.py — ne pas modifier à la main
+import("competences_transposition.nools");
+import("regles.nools");
+
+global TYPE = "transposition";
+global TONIQUE = "Do";
+global DEGRE = 0;
+global CIBLE = "Mib";
+global PROGRESSION = "1-4-6-5";
+global CONSIGNE = "Transpose la grille 1-4-6-5 de Do majeur vers Mib majeur.";

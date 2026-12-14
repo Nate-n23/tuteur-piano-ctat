@@ -1,0 +1,9 @@
+// =====================================================================
+//  competences_transposition.nools : compétences suivies pour les problèmes « transposition »
+//  Chaque compétence est créditée quand la règle correcte associée
+//  (ruleName) s'applique sur le chemin de l'élève.
+// =====================================================================
+global skill_definitions = [
+    {skillName: "transposition", category: "piano", ruleName: "TranspositionAccord", opportunities: 1,
+     label: "Transposition par degrés", description: "Retrouver l'accord d'un degré dans une autre tonalité"}
+];

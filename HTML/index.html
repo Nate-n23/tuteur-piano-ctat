@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tuteur de piano · problèmes</title>
+<link rel="stylesheet" href="piano.css">
+</head>
+<body>
+<div id="container" class="index">
+  <header class="titre"><h1>Tuteur de piano d'église</h1><span class="module">STI construit avec CTAT (traçage de modèle, Nools)</span></header>
+  <p class="consigne">Choisis un problème. Les trois parcours suivent le curriculum : la gamme majeure (semaine 3), les accords des degrés (semaines 4 et 6), puis la transposition (semaine 9).</p>
+  <div id="listes"></div>
+</div>
+<script>
+fetch("problemes.json").then(function (r) { return r.json(); }).then(function (liste) {
+  var titres = {"gamme.html": "1. Construire une gamme majeure", "accord.html": "2. L'accord d'un degré", "transposition.html": "3. Transposer par les degrés"};
+  var zone = document.getElementById("listes");
+  Object.keys(titres).forEach(function (page) {
+    var div = document.createElement("div"); div.className = "panneau"; div.style.marginBottom = "14px";
+    div.innerHTML = "<h2>" + titres[page] + "</h2>";
+    var ul = document.createElement("ul");
+    liste.filter(function (p) { return p.interface === page; }).forEach(function (p) {
+      var li = document.createElement("li"), a = document.createElement("a");
+      a.href = page + "?question_file=../CognitiveModel/" + p.fichier;
+      a.textContent = p.consigne; li.appendChild(a); ul.appendChild(li);
+    });
+    div.appendChild(ul); zone.appendChild(div);
+  });
+});
+</script>
+</body>
+</html>

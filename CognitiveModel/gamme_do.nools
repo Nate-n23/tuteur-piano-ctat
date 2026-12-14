@@ -1,0 +1,10 @@
+// Problème généré par outils/generer_problemes.py — ne pas modifier à la main
+import("competences_gamme.nools");
+import("regles.nools");
+
+global TYPE = "gamme";
+global TONIQUE = "Do";
+global DEGRE = 0;
+global CIBLE = "";
+global PROGRESSION = "";
+global CONSIGNE = "Construis la gamme de Do majeur. Le degré 1 (Do) est donné.";

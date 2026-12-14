@@ -1,0 +1,148 @@
+// Banc d'essai : exécute le vrai modèle Nools hors de CTAT, avec un petit
+// traceur qui imite checkSAI / backtrack / Hint / setSuccessOrBugMsg.
+// Usage : node tests/simuler.js
+// Limite : ce n'est pas le traceur de CTAT ; il sert à vérifier la syntaxe
+// des fichiers .nools et la logique des règles avant de passer dans CTAT.
+const nools = require("nools");
+const fs = require("fs"), path = require("path");
+const DOSSIER = path.join(__dirname, "..", "CognitiveModel");
+const REGLES = process.env.REGLES || "regles.nools";   // pour comparer deux versions du modèle
+
+function lireAvecImports(fichier, vus = new Set()) {
+    if (vus.has(fichier)) return "";
+    vus.add(fichier);
+    const chemin = (fichier === "regles.nools") ? path.resolve(DOSSIER, REGLES) : path.join(DOSSIER, fichier);
+    let src = fs.readFileSync(chemin, "utf8");
+    return src.replace(/^\s*import\("([^"]+)"\);\s*$/gm, (_, f) => lireAvecImports(f, vus));
+}
+
+function charger(probleme) {
+    let src = lireAvecImports(probleme);
+    // CTAT utilise modify(fait, "champ", valeur) ; nools utilise modify(fait)
+    src = src.replace(/modify\((\w+),\s*"(\w+)",\s*([^)]+)\);/g, "$1.$2 = $3; modify($1);");
+    // Comme dans CTAT : un pas n'est conservé que si la règle appelle halt() ;
+    // sinon le traceur restaure l'état précédent quand l'agenda se vide.
+    src = src.replace(/\bhalt\(\);/g, "__halt(); halt();");
+    const ctx = {};
+    const scope = {
+        checkSAI(pred, cmp, buggy) {
+            const hints = ctx.hintsEnCours; ctx.hintsEnCours = [];
+            if (ctx.resultat) return false;
+            const s = ctx.eleve;
+            if (ctx.mode === "indice") {
+                if (!buggy) ctx.resultat = {prediction: pred, indices: hints.map(h => h.msg)};
+                return false;
+            }
+            const ok = (a, b) => b === "don't_care" || a === b;
+            if (!ok(s.selection, pred.selection) || !ok(s.action, pred.action)) return false;
+            const egal = cmp ? cmp(s, pred) : (pred.input === "don't_care" || String(s.input) === String(pred.input));
+            if (egal) { ctx.resultat = {correct: !buggy, message: null}; return true; }
+            return false;
+        },
+        backtrack() {},
+        __halt() { ctx.arrete = true; },
+        setProblemAttribute() {},
+        setSuccessOrBugMsg(m) { if (ctx.resultat) ctx.resultat.message = m; },
+        console
+    };
+    const flow = nools.compile(src, {name: probleme + Math.random(), scope});
+    return {flow, ctx};
+}
+
+async function cycle(probleme, faites, mode, eleve) {
+    const {flow, ctx} = charger(probleme);
+    const Hint = flow.getDefined("Hint"), Case = flow.getDefined("Case");
+    const session = flow.getSession();
+    ctx.hintsEnCours = [];
+    session.on("assert", f => { if (f instanceof Hint) ctx.hintsEnCours.push(f); });
+    await session.match();                       // bootstrap (s'arrête sur halt)
+    session.getFacts(Case).forEach(c => { if (faites.includes(c.nom)) { c.faite = true; session.modify(c); } });
+    ctx.mode = mode; ctx.eleve = eleve; ctx.resultat = null; ctx.arrete = false;
+    await session.match();
+    if (ctx.resultat && mode === "pas") ctx.resultat.conserve = ctx.arrete;
+    session.dispose();
+    return ctx.resultat;
+}
+
+async function scenario(titre, probleme, pas) {
+    console.log("\n=== " + titre + " (" + probleme + ")");
+    const faites = [];
+    for (const p of pas) {
+        if (p.indice) {
+            const r = await cycle(probleme, faites, "indice", {});
+            console.log("  [indice] case attendue :", r && r.prediction.selection, "→", r && r.prediction.input);
+            (r ? r.indices : []).forEach((h, i) => console.log("     " + (i + 1) + ". " + h));
+            continue;
+        }
+        const action = p.sel === "done" ? "ButtonPressed" : "UpdateTextField";
+        const r = await cycle(probleme, faites, "pas", {selection: p.sel, action, input: p.val});
+        let verdict = !r ? "FAUX (aucune règle)" : r.correct ? (r.conserve ? "CORRECT" : "CORRECT-MAIS-ÉTAT-PERDU") : "ERREUR RECONNUE";
+        console.log(`  ${p.sel} = ${p.val} → ${verdict}${r && r.message ? " : " + r.message : ""}`);
+        if (r && r.correct && r.conserve) faites.push(p.sel);
+        if (p.attendu && p.attendu !== verdict.split(" ")[0]) { console.log("  !!! attendu : " + p.attendu); process.exitCode = 1; }
+    }
+}
+
+(async () => {
+    await scenario("Gamme de Fa : chemin correct avec erreurs typiques", "gamme_fa.nools", [
+        {sel: "deg2", val: "sol", attendu: "CORRECT"},
+        {indice: true},
+        {sel: "deg3", val: "La", attendu: "CORRECT"},
+        {sel: "deg4", val: "Si", attendu: "ERREUR"},
+        {sel: "deg4", val: "La#", attendu: "ERREUR"},
+        {indice: true},
+        {sel: "deg4", val: "Si♭", attendu: "CORRECT"},
+        {sel: "deg5", val: "Do#", attendu: "ERREUR"},
+        {sel: "deg5", val: "Do", attendu: "CORRECT"},
+        {sel: "deg7", val: "Mi", attendu: "FAUX"},
+        {sel: "deg6", val: "Ré", attendu: "CORRECT"},
+        {sel: "deg7", val: "Mi", attendu: "CORRECT"},
+        {indice: true},
+        {sel: "done", val: "-1", attendu: "CORRECT"},
+    ]);
+    await scenario("Gamme de Ré : altérations", "gamme_re.nools", [
+        {sel: "deg2", val: "Mi", attendu: "CORRECT"},
+        {sel: "deg3", val: "Fa", attendu: "ERREUR"},
+        {sel: "deg3", val: "Fa dièse", attendu: "CORRECT"},
+        {sel: "deg4", val: "Sol#", attendu: "ERREUR"},
+    ]);
+    await scenario("Accord du degré 6 en Do", "accord_do_6.nools", [
+        {indice: true},
+        {sel: "fond", val: "Si", attendu: "ERREUR"},
+        {sel: "fond", val: "La", attendu: "CORRECT"},
+        {sel: "tierce", val: "Do#", attendu: "ERREUR"},
+        {sel: "tierce", val: "Si", attendu: "ERREUR"},
+        {sel: "tierce", val: "Do", attendu: "CORRECT"},
+        {sel: "quinte", val: "Mi", attendu: "CORRECT"},
+        {sel: "qualite", val: "majeur", attendu: "ERREUR"},
+        {indice: true},
+        {sel: "qualite", val: "mineur", attendu: "CORRECT"},
+        {sel: "nom", val: "La", attendu: "ERREUR"},
+        {sel: "nom", val: "Am", attendu: "CORRECT"},
+        {sel: "done", val: "-1", attendu: "CORRECT"},
+    ]);
+    await scenario("Accord du degré 7 en Do (diminué)", "accord_do_7.nools", [
+        {sel: "fond", val: "Si", attendu: "CORRECT"},
+        {sel: "tierce", val: "Ré", attendu: "CORRECT"},
+        {sel: "quinte", val: "Fa#", attendu: "ERREUR"},
+        {sel: "quinte", val: "Fa", attendu: "CORRECT"},
+        {sel: "qualite", val: "dim", attendu: "CORRECT"},
+        {sel: "nom", val: "Si°", attendu: "CORRECT"},
+    ]);
+    await scenario("Transposition 1-6-4-5 de Do vers Ré", "transposition_do_re.nools", [
+        {indice: true},
+        {sel: "acc1", val: "Ré", attendu: "CORRECT"},
+        {sel: "acc2", val: "Lam", attendu: "ERREUR"},
+        {sel: "acc2", val: "Si", attendu: "ERREUR"},
+        {sel: "acc2", val: "Sim", attendu: "CORRECT"},
+        {sel: "acc3", val: "Sol", attendu: "CORRECT"},
+        {sel: "acc4", val: "A", attendu: "CORRECT"},
+        {sel: "done", val: "-1", attendu: "CORRECT"},
+    ]);
+    // tous les problèmes se chargent et donnent un premier indice
+    for (const f of fs.readdirSync(DOSSIER).filter(f => /^(gamme|accord|transposition)_/.test(f))) {
+        const r = await cycle(f, [], "indice", {});
+        if (!r) { console.log("!!! pas d'indice pour", f); process.exitCode = 1; }
+    }
+    console.log("\nChargement des 24 problèmes : " + (process.exitCode ? "PROBLÈME" : "OK"));
+})().catch(e => { console.error(e); process.exit(1); });

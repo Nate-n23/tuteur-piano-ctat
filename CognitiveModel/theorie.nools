@@ -1,0 +1,148 @@
+// =====================================================================
+//  theorie.nools : connaissances musicales du modèle expert
+//  (fonctions pures, sans état ; testées par tests/test_theorie.js)
+// =====================================================================
+
+// Notes : {l: indice de lettre 0..6 (Do..Si), a: altération -2..2}
+function lettres() { return ["Do", "Ré", "Mi", "Fa", "Sol", "La", "Si"]; }
+function naturelles() { return [0, 2, 4, 5, 7, 9, 11]; }
+function formuleMajeure() { return [0, 2, 4, 5, 7, 9, 11]; }
+
+function mod12(x) { return ((x % 12) + 12) % 12; }
+
+function sansAccents(s) {
+    return String(s).toLowerCase()
+        .replace(/[éèêë]/g, "e").replace(/[àâ]/g, "a").replace(/[îï]/g, "i")
+        .replace(/[ôö]/g, "o").replace(/[ûü]/g, "u");
+}
+
+// Lit une note écrite librement : "Fa#", "fa dièse", "Sib", "Si b", "Si♭", "F#", "Bb"...
+function lireNote(texte) {
+    if (texte === null || texte === undefined) { return null; }
+    var s = sansAccents(texte).replace(/♯/g, "#").replace(/♭/g, "b").replace(/\s+/g, " ").trim();
+    var fr = [["sol", 4], ["do", 0], ["re", 1], ["mi", 2], ["fa", 3], ["la", 5], ["si", 6], ["ut", 0]];
+    var en = {"c": 0, "d": 1, "e": 2, "f": 3, "g": 4, "a": 5, "b": 6};
+    var l = -1, reste = "";
+    for (var i = 0; i < fr.length; i++) {
+        if (s.indexOf(fr[i][0]) === 0) { l = fr[i][1]; reste = s.substring(fr[i][0].length); break; }
+    }
+    if (l < 0 && s.length > 0 && en.hasOwnProperty(s.charAt(0))) { l = en[s.charAt(0)]; reste = s.substring(1); }
+    if (l < 0) { return null; }
+    reste = reste.trim();
+    var a = 0;
+    if (/^(##|x|double diese|double-diese)$/.test(reste)) { a = 2; }
+    else if (/^(bb|double bemol|double-bemol)$/.test(reste)) { a = -2; }
+    else if (/^(#|diese)$/.test(reste)) { a = 1; }
+    else if (/^(b|bemol)$/.test(reste)) { a = -1; }
+    else if (reste === "" || reste === "naturel") { a = 0; }
+    else { return null; }
+    return {l: l, a: a};
+}
+
+function hauteur(n) { return mod12(naturelles()[n.l] + n.a); }
+
+function nomNote(n) {
+    var alt = {"-2": "bb", "-1": "b", "0": "", "1": "#", "2": "##"};
+    return lettres()[n.l] + alt[String(n.a)];
+}
+
+// Note située à `demiTons` au-dessus de n, écrite avec la lettre située `pasLettre` lettres plus haut
+function transposerNote(n, demiTons, pasLettre) {
+    var l = (n.l + pasLettre) % 7;
+    var cible = mod12(hauteur(n) + demiTons);
+    var a = mod12(cible - naturelles()[l]);
+    if (a > 6) { a = a - 12; }
+    return {l: l, a: a};
+}
+
+// Gamme majeure : tableau de 7 notes à partir de la tonique (texte)
+function gammeMajeure(tonique) {
+    var t = lireNote(tonique);
+    var g = [];
+    for (var i = 0; i < 7; i++) { g.push(transposerNote(t, formuleMajeure()[i], i)); }
+    return g;
+}
+
+// Degré (1..7) -> note de la gamme
+function noteDuDegre(tonique, degre) { return gammeMajeure(tonique)[(degre - 1 + 70) % 7]; }
+
+// Distance en demi-tons entre le degré k-1 et le degré k (k = 2..7)
+function pasVersDegre(k) { return formuleMajeure()[k - 1] - formuleMajeure()[k - 2]; }
+function estDemiTon(k) { return pasVersDegre(k) === 1; }
+
+// Accord diatonique du degré (triade)
+function accordDuDegre(tonique, degre) {
+    return [noteDuDegre(tonique, degre), noteDuDegre(tonique, degre + 2), noteDuDegre(tonique, degre + 4)];
+}
+function qualiteDe(f, t, q) {
+    var tierce = mod12(hauteur(t) - hauteur(f));
+    var quinte = mod12(hauteur(q) - hauteur(f));
+    if (tierce === 4 && quinte === 7) { return "majeur"; }
+    if (tierce === 3 && quinte === 7) { return "mineur"; }
+    if (tierce === 3 && quinte === 6) { return "diminué"; }
+    if (tierce === 4 && quinte === 8) { return "augmenté"; }
+    return "autre";
+}
+function qualiteDuDegre(tonique, degre) {
+    var a = accordDuDegre(tonique, degre);
+    return qualiteDe(a[0], a[1], a[2]);
+}
+function suffixe(qualite) { return {"majeur": "", "mineur": "m", "diminué": "dim", "augmenté": "aug"}[qualite]; }
+function nomAccord(fond, qualite) { return nomNote(fond) + suffixe(qualite); }
+function nomAccordDuDegre(tonique, degre) { return nomAccord(noteDuDegre(tonique, degre), qualiteDuDegre(tonique, degre)); }
+
+// Lit une qualité : "majeur", "maj", "M", "mineur", "min", "m", "diminué", "dim", "°"
+function lireQualite(texte) {
+    if (texte === null || texte === undefined) { return null; }
+    var brut = String(texte).trim();
+    if (brut === "M") { return "majeur"; }
+    var s = sansAccents(brut);
+    if (/^(majeur|majeure|maj|ma)$/.test(s)) { return "majeur"; }
+    if (/^(mineur|mineure|min|mi|m|-)$/.test(s)) { return "mineur"; }
+    if (/^(diminue|diminuee|dim|°|o)$/.test(s)) { return "diminué"; }
+    if (/^(augmente|augmentee|aug|\+)$/.test(s)) { return "augmenté"; }
+    return null;
+}
+
+// Lit un nom d'accord : "Lam", "La m", "La mineur", "Am", "Sidim", "Si°", "Bdim", "Sol", "G", "Sib"
+function lireAccord(texte) {
+    if (texte === null || texte === undefined) { return null; }
+    var brut = String(texte).replace(/♯/g, "#").replace(/♭/g, "b").trim();
+    var candidats = [];
+    // On essaie toutes les coupures possibles entre la note et le suffixe
+    for (var i = 1; i <= brut.length; i++) {
+        var n = lireNote(brut.substring(0, i));
+        var suf = brut.substring(i).trim();
+        if (n === null) { continue; }
+        var q = (suf === "") ? "majeur" : lireQualite(suf);
+        if (q !== null) { candidats.push({fond: n, qualite: q, lu: i}); }
+    }
+    if (candidats.length === 0) { return null; }
+    // la lecture la plus longue de la note gagne ("Sib" = Si bémol, pas Si + b)
+    candidats.sort(function (x, y) { return y.lu - x.lu; });
+    return {fond: candidats[0].fond, qualite: candidats[0].qualite};
+}
+
+// ---- Comparaisons utilisées par checkSAI ----
+function memeNote(texteEleve, texteAttendu) {
+    var a = lireNote(texteEleve), b = lireNote(texteAttendu);
+    return a !== null && b !== null && a.l === b.l && a.a === b.a;
+}
+function memeAccord(texteEleve, texteAttendu) {
+    var a = lireAccord(texteEleve), b = lireAccord(texteAttendu);
+    return a !== null && b !== null && a.fond.l === b.fond.l && a.fond.a === b.fond.a && a.qualite === b.qualite;
+}
+function memeQualite(texteEleve, texteAttendu) {
+    var a = lireQualite(String(texteEleve)), b = lireQualite(String(texteAttendu));
+    return a !== null && a === b;
+}
+// Même hauteur mais autre lettre (enharmonie : La# au lieu de Sib)
+function enharmonieFausse(texteEleve, texteAttendu) {
+    var a = lireNote(texteEleve), b = lireNote(texteAttendu);
+    return a !== null && b !== null && hauteur(a) === hauteur(b) && a.l !== b.l;
+}
+// Bonne lettre mais altération oubliée ou mauvaise
+function alterationFausse(texteEleve, texteAttendu) {
+    var a = lireNote(texteEleve), b = lireNote(texteAttendu);
+    return a !== null && b !== null && a.l === b.l && a.a !== b.a;
+}

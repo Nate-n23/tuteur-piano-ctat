@@ -1,0 +1,155 @@
+# Tuteur de piano d'église — STI construit avec CTAT (traçage de modèle)
+
+Système tuteur intelligent qui enseigne les bases harmoniques du piano, en suivant le
+curriculum « Piano d'église » : construire une gamme majeure (semaine 3), construire l'accord
+d'un degré (semaines 4 et 6), transposer une grille par les degrés (semaine 9).
+Le tuteur suit l'élève pas à pas avec un **modèle cognitif à base de règles** (traçage de
+modèle, moteur Nools de CTAT) : il reconnaît chaque bonne étape, diagnostique les erreurs
+typiques, donne des indices gradués et suit la maîtrise de 8 compétences.
+
+## 1. Contenu du dossier
+
+```
+PianoTuteur/
+├── HTML/                     module Interface
+│   ├── gamme.html            problème « gamme »
+│   ├── accord.html           problème « accord d'un degré »
+│   ├── transposition.html    problème « transposition »
+│   ├── index.html            liste des 24 problèmes (pour la démo)
+│   ├── piano.js / piano.css  clavier, son, affichage de la consigne
+│   └── problemes.json        liste générée des problèmes
+├── CognitiveModel/           modules Expert, Apprenant et Tuteur
+│   ├── types.nools           types de faits (StudentValues, Hint, Probleme, Case…)
+│   ├── theorie.nools         connaissances musicales (fonctions)
+│   ├── regles.nools          règles correctes, règles « bug », indices
+│   ├── competences_*.nools   compétences suivies (une liste par type de problème)
+│   └── gamme_*.nools, accord_*.nools, transposition_*.nools   les 24 problèmes
+├── outils/generer_problemes.py   régénère les problèmes (ajouter une ligne = un problème)
+└── tests/                    tests hors CTAT (Node.js)
+```
+
+## 2. Les quatre modules
+
+### Module expert (CognitiveModel/theorie.nools + regles.nools)
+Mémoire de travail : un fait `Probleme` (type, tonalité, degré, tonalité cible) et un fait
+`Case` par case de l'interface (nom, rang, degré, faite ou non). Chaque règle correcte prédit
+la réponse de l'élève à partir de la théorie, pas d'une liste de réponses : le même modèle
+sert pour toutes les tonalités et tous les degrés.
+
+| Règle correcte | Ce qu'elle sait faire | Compétence |
+|---|---|---|
+| GammeNoteApresTon | degré suivant = degré précédent + 1 ton, lettre suivante | gamme_ton |
+| GammeNoteApresDemiTon | entre les degrés 3 et 4 : + ½ ton | gamme_demi_ton |
+| AccordFondamentale | note du degré demandé dans la gamme | accord_fondamentale |
+| AccordTierce | note située 2 degrés plus haut, dans la gamme | accord_tierce |
+| AccordQuinte | note située 4 degrés plus haut, dans la gamme | accord_quinte |
+| AccordQualite | majeur / mineur / diminué selon les demi-tons | accord_qualite |
+| AccordNom | fondamentale + suffixe (« m », « dim ») | accord_nom |
+| TranspositionAccord | même degré, même qualité, dans la tonalité cible | transposition |
+
+| Règle « bug » | Erreur reconnue | Message |
+|---|---|---|
+| BugTonAuLieuDuDemiTon | un ton entre 3 et 4 (Si au lieu de Si♭ en Fa) | rappelle T-T-½ |
+| BugDemiTonAuLieuDuTon | un demi-ton là où il faut un ton (Fa au lieu de Fa# en Ré) | rappelle le ton entier |
+| BugGammeEnharmonie | bonne touche, mauvais nom (La# au lieu de Si♭) | une lettre par degré |
+| BugGammeAlterationOubliee | bonne lettre, mauvaise altération | recompter les demi-tons |
+| BugFondamentaleDecalee | degré décalé de 1 | la tonique est le degré 1 |
+| BugTierceHorsGamme | tierce majeure/mineure prise hors de la gamme (Do# pour Lam) | rester dans la gamme |
+| BugTierceSeconde | note voisine au lieu de la tierce | sauter une note |
+| BugQuinteJuste | quinte juste sur le degré 7 (Fa# pour Si dim) | quinte diminuée |
+| BugMauvaiseQualite | majeur au lieu de mineur, etc. | nombre de demi-tons de la tierce |
+| BugNomSansQualite | « La » au lieu de « Lam » | le nom dit la qualité |
+| BugPasTranspose | accord de la tonalité de départ | même degré, autre gamme |
+| BugTranspositionQualitePerdue | bonne fondamentale, qualité perdue | le degré garde sa qualité |
+
+### Module apprenant (competences_gamme / _accord / _transposition.nools)
+8 compétences, chacune liée à une règle correcte. CTAT met à jour la probabilité de maîtrise
+de chaque compétence à chaque tentative (knowledge tracing bayésien) et l'affiche dans la
+fenêtre des compétences (`CTATSkillWindow`). Dans TutorShop, un ensemble de problèmes peut
+s'arrêter quand toutes les compétences sont maîtrisées (pédagogie de maîtrise).
+
+### Module tuteur (dans chaque règle de regles.nools)
+- 3 niveaux d'indices par étape : une question qui oriente, la méthode avec les notes
+  concrètes, puis la réponse (indice final). Cela applique l'étayage, puis son retrait.
+- Rétroaction immédiate : chaque saisie est jugée juste ou fausse dès qu'elle est validée.
+- Messages d'erreur ciblés produits par les règles « bug ».
+- Progression : gamme, puis accords, puis transposition ; dans chaque parcours, des
+  tonalités de plus en plus altérées (Do, Sol, Fa, puis Ré, Si♭, Mi♭).
+
+### Module interface (HTML/)
+Composants CTAT (`CTATTextInput`, `CTATHintButton`, `CTATHintWindow`, `CTATSkillWindow`,
+`CTATDoneButton`) et un clavier de 2 octaves dessiné en JavaScript : un clic joue la note, les
+notes écrites par l'élève s'allument et le bouton « Écouter ma réponse » fait entendre la
+gamme, l'accord ou la grille. Ce clavier applique le principe « l'oreille avant les yeux »
+du curriculum. Le clavier ne fait pas partie du traçage : seules les cases sont évaluées.
+
+## 3. Lancer le tuteur
+
+Sous Linux : `./lancer.sh` (ouvre le navigateur sur la page d'accueil). Sinon :
+
+1. Installer CTAT (wiki CMUCTAT, page Quick Start) ou demander l'accès à la version web
+   (tutorshop-support). Les pages chargent les bibliothèques CTAT depuis
+   `https://cdn.ctat.cs.cmu.edu/releases/latest/` : il faut une connexion internet.
+2. Servir le dossier `PianoTuteur` avec un serveur web local, par exemple :
+   `python -m http.server 8000` dans le dossier `PianoTuteur`.
+3. Ouvrir `http://localhost:8000/HTML/index.html` et choisir un problème. Chaque lien a la
+   forme `gamme.html?question_file=../CognitiveModel/gamme_fa.nools` : c'est ce paramètre qui
+   indique à CTAT le modèle à charger (format donné par la documentation du traceur Nools).
+4. Pour TutorShop : zipper le paquet (HTML + CognitiveModel) et créer un ensemble de problèmes
+   avec les 24 fichiers .nools, dans l'ordre de `problemes.json`.
+
+## 4. Tester sans CTAT
+
+```
+npm install nools@0.4.4
+node tests/test_theorie.js     # 38 tests de théorie musicale
+node tests/simuler.js          # exécute le vrai modèle Nools sur des scénarios d'élève
+```
+`simuler.js` utilise un petit traceur maison qui imite `checkSAI`, `backtrack`, les indices et
+les messages. Il vérifie la syntaxe des fichiers et la logique des règles ; il ne remplace pas
+un essai dans CTAT.
+
+## 5. Règles d'écriture du modèle (à respecter pour toute nouvelle règle)
+
+1. **Chaque branche réussie se termine par `halt()`**, après `modify(...)` pour une règle correcte et après
+   `setSuccessOrBugMsg(...)` pour une règle « bug ». Sans `halt()`, le traceur de CTAT restaure l'état
+   précédent quand l'agenda se vide : la case devient verte, mais la suivante est refusée.
+2. Chaque branche ratée appelle `backtrack()`. Le retour arrière est activé dans la règle `bootstrap`
+   avec `setProblemAttribute("use_backtracking", true)` (il est désactivé par défaut dans CTAT).
+3. Les indices sont des `Hint` déclarés **avant** `checkSAI`, du plus vague au plus précis.
+4. Après toute modification : `node tests/simuler.js`, puis rechargement du navigateur avec Ctrl+Maj+R.
+
+## 6. Déboguer dans le navigateur
+
+Dans la console (F12) d'une page du tuteur :
+- `setTracerLogFlags("sai_check", "fire", "backtrack")` : affiche chaque règle déclenchée et chaque comparaison ;
+- `printFacts()` : la mémoire de travail (les cases faites ou non) ;
+- `printAgenda()`, `whyNot("GammeNoteApresTon")` : pourquoi une règle ne se déclenche pas ;
+- `printConflictTree()` : l'arbre des essais du dernier pas.
+
+## 7. Points à vérifier au premier essai dans CTAT
+
+Ces points suivent la documentation du traceur Nools, mais n'ont pas pu être essayés dans
+CTAT lui-même :
+- **Bouton Terminé** : `ENTREE_BOUTON = "don't_care"` dans regles.nools accepte la valeur envoyée
+  par le bouton, quelle qu'elle soit.
+- **Indices** : les indices sont déclarés avec `assert(new Hint(...))` avant `checkSAI`.
+  Vérifier qu'ils s'affichent dans l'ordre 1, 2, 3.
+- **Composants** : si les cases n'apparaissent pas, créer l'interface avec l'éditeur HTML de
+  CTAT en gardant exactement les mêmes id (`deg2`…`deg7`, `fond`, `tierce`, `quinte`,
+  `qualite`, `nom`, `acc1`…`acc4`, `done`).
+- Outils de débogage dans la console : `printFacts()`, `printAgenda()`, `whyNot("NomDeRègle")`.
+
+## 8. Ajouter des problèmes
+Modifier les listes `GAMMES`, `ACCORDS` ou `TRANSPOSITIONS` dans
+`outils/generer_problemes.py`, puis lancer `python3 outils/generer_problemes.py`.
+Aucune règle n'est à modifier : le modèle expert calcule les réponses de toute tonalité.
+
+## 9. Pour les pages « Comprendre »
+
+`piano.js` met à disposition :
+- `Piano.jouerNotes(["Do","Ré","Mi"])` : notes l'une après l'autre ;
+- `Piano.jouerNotes(["Do","Mi","Sol"], "accord")` : notes ensemble ;
+- `Piano.jouerGrille(["Do","Lam","Fa","Sol"])` : suite d'accords.
+
+Exemple : `<button class="bouton" onclick="Piano.jouerNotes(['Do','Mi','Sol'],'accord')">▶ Écouter</button>`

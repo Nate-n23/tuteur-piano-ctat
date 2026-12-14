@@ -1,0 +1,10 @@
+// Problème généré par outils/generer_problemes.py — ne pas modifier à la main
+import("competences_accord.nools");
+import("regles.nools");
+
+global TYPE = "accord";
+global TONIQUE = "Sol";
+global DEGRE = 2;
+global CIBLE = "";
+global PROGRESSION = "";
+global CONSIGNE = "Construis l'accord du degré 2 (ii) dans la tonalité de Sol majeur.";

@@ -1,0 +1,49 @@
+:root {
+  --encre: #1b2430; --doux: #5a6677; --fond: #f6f3ec; --carte: #fffdf8; --trait: #ddd6c8;
+  --accent: #b4532a; --accent-clair: #f3dccf; --bleu: #24507a; --ok: #2f7a4b;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fond); color: var(--encre);
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
+#container { max-width: 1060px; margin: 0 auto; padding: 22px 22px 40px; }
+header.titre { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+header.titre h1 { font-size: 24px; margin: 0; letter-spacing: .2px; }
+header.titre .module { color: var(--doux); font-size: 14px; }
+.consigne { margin: 14px 0 18px; padding: 14px 18px; background: var(--carte); border: 1px solid var(--trait);
+  border-left: 5px solid var(--accent); border-radius: 10px; font-size: 18px; }
+.consigne .aide { display: block; font-size: 14px; color: var(--doux); margin-top: 6px; }
+.grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 10px; margin-bottom: 18px; }
+.grille.larges { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+.case { background: var(--carte); border: 1px solid var(--trait); border-radius: 10px; padding: 8px 10px; min-width: 0; }
+.case label { display: block; font-size: 12px; color: var(--doux); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 4px; }
+.case .donne { font-size: 20px; font-weight: 600; padding: 6px 2px; color: var(--bleu); }
+.CTATTextInput, .champ { width: 100%; min-height: 36px; font-size: 18px; }
+.champ input, input.champ { width: 100%; font-size: 18px; padding: 6px 8px; border: 1px solid var(--trait); border-radius: 6px; }
+.ligne { display: grid; grid-template-columns: 1fr 300px; gap: 18px; align-items: start; }
+@media (max-width: 820px) { .ligne { grid-template-columns: 1fr; } }
+.panneau { background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; padding: 14px; }
+.panneau h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .8px; color: var(--doux); margin: 0 0 10px; }
+.boutons { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.bouton { cursor: pointer; border: 1px solid var(--bleu); color: var(--bleu); background: #fff; border-radius: 8px;
+  padding: 8px 14px; font-size: 15px; }
+.bouton:hover { background: #eef3f8; }
+.CTATHintButton, .CTATDoneButton { display: inline-block; }
+.CTATHintWindow { min-height: 110px; width: 100%; }
+.CTATSkillWindow { min-height: 140px; width: 100%; }
+
+/* ---- Clavier ---- */
+.clavier { position: relative; height: 170px; user-select: none; margin-top: 4px; }
+.clavier .blanche { position: absolute; top: 0; height: 170px; background: #fff; border: 1px solid #9a927f;
+  border-radius: 0 0 6px 6px; cursor: pointer; display: flex; align-items: flex-end; justify-content: center;
+  font-size: 11px; color: #8a8270; padding-bottom: 6px; }
+.clavier .noire { position: absolute; top: 0; height: 105px; background: #1f1f22; border-radius: 0 0 4px 4px;
+  cursor: pointer; z-index: 2; }
+.clavier .allumee.blanche { background: var(--accent-clair); }
+.clavier .allumee.noire { background: var(--accent); }
+.clavier .jouee.blanche { background: #ffe9a8; }
+.clavier .jouee.noire { background: #8a6d12; }
+.legende { font-size: 13px; color: var(--doux); margin-top: 8px; }
+.source { font-size: 18px; margin-bottom: 14px; }
+.source b { color: var(--bleu); }
+.index ul { line-height: 1.9; }
+.index a { color: var(--bleu); }

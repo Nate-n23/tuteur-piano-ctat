@@ -1,0 +1,501 @@
+// =====================================================================
+//  regles.nools : modèle expert du tuteur de piano (traçage de modèle)
+//
+//  Chaque règle correcte prédit l'action de l'élève (SAI) pour une case,
+//  donne ses indices (du plus vague au plus précis) et met à jour la
+//  mémoire de travail. Chaque règle "Bug" reconnaît une erreur typique
+//  et renvoie un message ciblé. Les globals TYPE, TONIQUE, DEGRE, CIBLE
+//  et PROGRESSION sont définis dans le fichier du problème.
+// =====================================================================
+import("types.nools");
+import("theorie.nools");
+
+// Valeur d'entrée du bouton « Terminé » de CTAT
+// "don't_care" : n'importe quelle valeur envoyée par le bouton est acceptée
+global ENTREE_BOUTON = "don't_care";
+
+// ---------------------------------------------------------------------
+//  Initialisation de la mémoire de travail
+// ---------------------------------------------------------------------
+rule bootstrap {
+    when {
+        b: Boolean b === true from true;
+    }
+    then {
+        assert(new Probleme(TYPE, TONIQUE, DEGRE, CIBLE));
+        var k;
+        if (TYPE === "gamme") {
+            // le degré 1 (la tonique) est donné
+            assert(new Case("deg1", "deg", 1, 1, false, true));
+            for (k = 2; k <= 7; k++) {
+                assert(new Case("deg" + k, "deg", k, k, estDemiTon(k), false));
+            }
+        } else if (TYPE === "accord") {
+            var cases = ["fond", "tierce", "quinte", "qualite", "nom"];
+            assert(new Case("debut", "acc", 0, DEGRE, false, true));
+            for (k = 0; k < cases.length; k++) {
+                assert(new Case(cases[k], "acc", k + 1, DEGRE, false, false));
+            }
+        } else if (TYPE === "transposition") {
+            var degres = PROGRESSION.split("-");
+            assert(new Case("debut", "tr", 0, 0, false, true));
+            for (k = 0; k < degres.length; k++) {
+                assert(new Case("acc" + (k + 1), "tr", k + 1, parseInt(degres[k], 10), false, false));
+            }
+        }
+        // le traceur de CTAT n'essaie les règles « bug » que si le retour arrière est activé
+        setProblemAttribute("use_backtracking", true);
+        halt();
+    }
+}
+
+// =====================================================================
+//  1. CONSTRUIRE UNE GAMME MAJEURE (formule T-T-½-T-T-T-½)
+// =====================================================================
+rule GammeNoteApresTon {
+    salience: 10;
+    when {
+        p: Probleme p.type === "gamme";
+        c: Case c.genre === "deg" && !c.faite && !c.demiTon {nom: sel, rang: k};
+        avant: Case avant.genre === "deg" && avant.faite && avant.rang === k - 1;
+    }
+    then {
+        var prec = noteDuDegre(p.tonique, k - 1);
+        var attendu = nomNote(noteDuDegre(p.tonique, k));
+        assert(new Hint("Degré " + k + " : regarde la formule de la gamme majeure, T-T-½-T-T-T-½. Quelle distance sépare le degré " + (k - 1) + " du degré " + k + " ?"));
+        assert(new Hint("Entre les degrés " + (k - 1) + " et " + k + ", il y a un ton, soit 2 demi-tons. Pars de " + nomNote(prec) + ", monte de 2 touches (noires comprises) et garde la lettre suivante : " + lettres()[(prec.l + 1) % 7] + "."));
+        assert(new Hint("Écris " + attendu + "."));
+        if (checkSAI({selection: sel, action: "UpdateTextField", input: attendu},
+                     function (s, t) { return memeNote(s.input, t.input); })) {
+            modify(c, "faite", true);
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
+rule GammeNoteApresDemiTon {
+    salience: 10;
+    when {
+        p: Probleme p.type === "gamme";
+        c: Case c.genre === "deg" && !c.faite && c.demiTon {nom: sel, rang: k};
+        avant: Case avant.genre === "deg" && avant.faite && avant.rang === k - 1;
+    }
+    then {
+        var prec = noteDuDegre(p.tonique, k - 1);
+        var attendu = nomNote(noteDuDegre(p.tonique, k));
+        assert(new Hint("Degré " + k + " : dans la formule T-T-½-T-T-T-½, que trouve-t-on entre le degré 3 et le degré 4 ?"));
+        assert(new Hint("Entre les degrés 3 et 4, il n'y a qu'un demi-ton. Pars de " + nomNote(prec) + " et monte d'une seule touche, avec la lettre " + lettres()[(prec.l + 1) % 7] + "."));
+        assert(new Hint("Écris " + attendu + "."));
+        if (checkSAI({selection: sel, action: "UpdateTextField", input: attendu},
+                     function (s, t) { return memeNote(s.input, t.input); })) {
+            modify(c, "faite", true);
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
+// --- Erreurs typiques sur la gamme ---
+rule BugTonAuLieuDuDemiTon {
+    salience: 5;
+    when {
+        p: Probleme p.type === "gamme";
+        c: Case c.genre === "deg" && !c.faite && c.demiTon {nom: sel, rang: k};
+        avant: Case avant.genre === "deg" && avant.faite && avant.rang === k - 1;
+    }
+    then {
+        var faux = nomNote(transposerNote(noteDuDegre(p.tonique, k - 1), 2, 1));
+        if (checkSAI({selection: sel, action: "UpdateTextField", input: faux},
+                     function (s, t) { return memeNote(s.input, t.input); }, true)) {
+            setSuccessOrBugMsg("Tu as mis un ton entre les degrés 3 et 4. Or la formule est T-T-½ : entre 3 et 4, il n'y a qu'un demi-ton.");
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
+rule BugDemiTonAuLieuDuTon {
+    salience: 5;
+    when {
+        p: Probleme p.type === "gamme";
+        c: Case c.genre === "deg" && !c.faite && !c.demiTon {nom: sel, rang: k};
+        avant: Case avant.genre === "deg" && avant.faite && avant.rang === k - 1;
+    }
+    then {
+        var faux = nomNote(transposerNote(noteDuDegre(p.tonique, k - 1), 1, 1));
+        if (checkSAI({selection: sel, action: "UpdateTextField", input: faux},
+                     function (s, t) { return memeNote(s.input, t.input); }, true)) {
+            setSuccessOrBugMsg("Tu es monté d'un demi-ton seulement. Entre les degrés " + (k - 1) + " et " + k + ", la formule demande un ton entier (2 demi-tons).");
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
+rule BugGammeEnharmonie {
+    salience: 4;
+    when {
+        p: Probleme p.type === "gamme";
+        c: Case c.genre === "deg" && !c.faite {nom: sel, rang: k};
+        avant: Case avant.genre === "deg" && avant.faite && avant.rang === k - 1;
+    }
+    then {
+        var attendu = nomNote(noteDuDegre(p.tonique, k));
+        if (checkSAI({selection: sel, action: "UpdateTextField", input: attendu},
+                     function (s, t) { return enharmonieFausse(s.input, t.input); }, true)) {
+            setSuccessOrBugMsg("C'est la bonne touche, mais pas le bon nom. Dans une gamme, chaque lettre apparaît une seule fois, dans l'ordre : ici il faut la lettre " + lettres()[noteDuDegre(p.tonique, k).l] + ", avec l'altération qui convient.");
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
+rule BugGammeAlterationOubliee {
+    salience: 4;
+    when {
+        p: Probleme p.type === "gamme";
+        c: Case c.genre === "deg" && !c.faite {nom: sel, rang: k};
+        avant: Case avant.genre === "deg" && avant.faite && avant.rang === k - 1;
+    }
+    then {
+        var attendu = nomNote(noteDuDegre(p.tonique, k));
+        if (checkSAI({selection: sel, action: "UpdateTextField", input: attendu},
+                     function (s, t) { return alterationFausse(s.input, t.input); }, true)) {
+            setSuccessOrBugMsg("La lettre est bonne, mais vérifie l'altération : compte les demi-tons depuis le degré " + (k - 1) + ". Faut-il un dièse, un bémol ou rien ?");
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
+// =====================================================================
+//  2. CONSTRUIRE L'ACCORD D'UN DEGRÉ
+//     ordre : fondamentale, tierce, quinte, qualité, nom
+// =====================================================================
+rule AccordFondamentale {
+    salience: 10;
+    when {
+        p: Probleme p.type === "accord";
+        c: Case c.genre === "acc" && !c.faite && c.nom === "fond" {nom: sel, rang: k};
+        avant: Case avant.genre === "acc" && avant.faite && avant.rang === k - 1;
+    }
+    then {
+        var attendu = nomNote(noteDuDegre(p.tonique, p.degre));
+        assert(new Hint("Commence par la fondamentale : quelle est la note du degré " + p.degre + " dans la gamme de " + p.tonique + " majeur ?"));
+        assert(new Hint("Écris la gamme de " + p.tonique + " majeur et compte à partir de la tonique, qui est le degré 1 : " + gammeMajeure(p.tonique).map(nomNote).join(", ") + "."));
+        assert(new Hint("La fondamentale est " + attendu + "."));
+        if (checkSAI({selection: sel, action: "UpdateTextField", input: attendu},
+                     function (s, t) { return memeNote(s.input, t.input); })) {
+            modify(c, "faite", true);
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
+rule BugFondamentaleDecalee {
+    salience: 5;
+    when {
+        p: Probleme p.type === "accord";
+        c: Case c.genre === "acc" && !c.faite && c.nom === "fond" {nom: sel};
+    }
+    then {
+        var plus = nomNote(noteDuDegre(p.tonique, p.degre + 1));
+        var moins = nomNote(noteDuDegre(p.tonique, p.degre - 1));
+        if (checkSAI({selection: sel, action: "UpdateTextField", input: plus},
+                     function (s, t) { return memeNote(s.input, plus) || memeNote(s.input, moins); }, true)) {
+            setSuccessOrBugMsg("Tu as décalé d'un degré. Rappel : la tonique, " + p.tonique + ", est le degré 1. Recompte : 1 = " + p.tonique + ", 2 = la note suivante, etc.");
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
+rule AccordTierce {
+    salience: 10;
+    when {
+        p: Probleme p.type === "accord";
+        c: Case c.genre === "acc" && !c.faite && c.nom === "tierce" {nom: sel, rang: k};
+        avant: Case avant.genre === "acc" && avant.faite && avant.rang === k - 1;
+    }
+    then {
+        var fond = noteDuDegre(p.tonique, p.degre);
+        var attendu = nomNote(noteDuDegre(p.tonique, p.degre + 2));
+        assert(new Hint("La tierce est la note située deux degrés au-dessus de la fondamentale, en restant dans la gamme de " + p.tonique + " majeur."));
+        assert(new Hint("Pars de " + nomNote(fond) + " et saute une note de la gamme : " + nomNote(fond) + " → " + nomNote(noteDuDegre(p.tonique, p.degre + 1)) + " → ?"));
+        assert(new Hint("La tierce est " + attendu + "."));
+        if (checkSAI({selection: sel, action: "UpdateTextField", input: attendu},
+                     function (s, t) { return memeNote(s.input, t.input); })) {
+            modify(c, "faite", true);
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
+rule BugTierceHorsGamme {
+    salience: 5;
+    when {
+        p: Probleme p.type === "accord";
+        c: Case c.genre === "acc" && !c.faite && c.nom === "tierce" {nom: sel, rang: k};
+        avant: Case avant.genre === "acc" && avant.faite && avant.rang === k - 1;
+    }
+    then {
+        var fond = noteDuDegre(p.tonique, p.degre);
+        var juste = noteDuDegre(p.tonique, p.degre + 2);
+        var ecart = mod12(hauteur(juste) - hauteur(fond));
+        var faux = nomNote(transposerNote(fond, ecart === 4 ? 3 : 4, 2));
+        if (checkSAI({selection: sel, action: "UpdateTextField", input: faux},
+                     function (s, t) { return memeNote(s.input, t.input); }, true)) {
+            setSuccessOrBugMsg("Cette note n'est pas dans la gamme de " + p.tonique + " majeur. Les notes de l'accord se prennent dans la gamme : c'est ce qui rend l'accord majeur ou mineur.");
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
+rule BugTierceSeconde {
+    salience: 5;
+    when {
+        p: Probleme p.type === "accord";
+        c: Case c.genre === "acc" && !c.faite && c.nom === "tierce" {nom: sel, rang: k};
+        avant: Case avant.genre === "acc" && avant.faite && avant.rang === k - 1;
+    }
+    then {
+        var faux = nomNote(noteDuDegre(p.tonique, p.degre + 1));
+        if (checkSAI({selection: sel, action: "UpdateTextField", input: faux},
+                     function (s, t) { return memeNote(s.input, t.input); }, true)) {
+            setSuccessOrBugMsg("C'est la note juste après la fondamentale (une seconde). Pour la tierce, il faut sauter une note de la gamme.");
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
+rule AccordQuinte {
+    salience: 10;
+    when {
+        p: Probleme p.type === "accord";
+        c: Case c.genre === "acc" && !c.faite && c.nom === "quinte" {nom: sel, rang: k};
+        avant: Case avant.genre === "acc" && avant.faite && avant.rang === k - 1;
+    }
+    then {
+        var tierce = noteDuDegre(p.tonique, p.degre + 2);
+        var attendu = nomNote(noteDuDegre(p.tonique, p.degre + 4));
+        assert(new Hint("La quinte se trouve deux degrés au-dessus de la tierce, toujours dans la gamme."));
+        assert(new Hint("Pars de la tierce, " + nomNote(tierce) + ", et saute encore une note de la gamme : " + nomNote(tierce) + " → " + nomNote(noteDuDegre(p.tonique, p.degre + 3)) + " → ?"));
+        assert(new Hint("La quinte est " + attendu + "."));
+        if (checkSAI({selection: sel, action: "UpdateTextField", input: attendu},
+                     function (s, t) { return memeNote(s.input, t.input); })) {
+            modify(c, "faite", true);
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
+rule BugQuinteJuste {
+    salience: 5;
+    when {
+        p: Probleme p.type === "accord" && qualiteDuDegre(p.tonique, p.degre) === "diminué";
+        c: Case c.genre === "acc" && !c.faite && c.nom === "quinte" {nom: sel, rang: k};
+        avant: Case avant.genre === "acc" && avant.faite && avant.rang === k - 1;
+    }
+    then {
+        var faux = nomNote(transposerNote(noteDuDegre(p.tonique, p.degre), 7, 4));
+        if (checkSAI({selection: sel, action: "UpdateTextField", input: faux},
+                     function (s, t) { return memeNote(s.input, t.input); }, true)) {
+            setSuccessOrBugMsg("Tu as mis une quinte juste, mais cette note n'est pas dans la gamme de " + p.tonique + " majeur. Sur le degré 7, la quinte est plus courte d'un demi-ton : l'accord est diminué.");
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
+rule AccordQualite {
+    salience: 10;
+    when {
+        p: Probleme p.type === "accord";
+        c: Case c.genre === "acc" && !c.faite && c.nom === "qualite" {nom: sel, rang: k};
+        avant: Case avant.genre === "acc" && avant.faite && avant.rang === k - 1;
+    }
+    then {
+        var a = accordDuDegre(p.tonique, p.degre);
+        var attendu = qualiteDuDegre(p.tonique, p.degre);
+        var dt = mod12(hauteur(a[1]) - hauteur(a[0]));
+        assert(new Hint("Compte les demi-tons entre la fondamentale et la tierce. 4 demi-tons : tierce majeure ; 3 demi-tons : tierce mineure."));
+        assert(new Hint("De " + nomNote(a[0]) + " à " + nomNote(a[1]) + ", il y a " + dt + " demi-tons. Retiens aussi : dans une gamme majeure, les degrés 1, 4, 5 donnent des accords majeurs ; 2, 3, 6 des accords mineurs ; 7 un accord diminué."));
+        assert(new Hint("L'accord est " + attendu + "."));
+        if (checkSAI({selection: sel, action: "UpdateTextField", input: attendu},
+                     function (s, t) { return memeQualite(s.input, t.input); })) {
+            modify(c, "faite", true);
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
+rule BugMauvaiseQualite {
+    salience: 5;
+    when {
+        p: Probleme p.type === "accord";
+        c: Case c.genre === "acc" && !c.faite && c.nom === "qualite" {nom: sel, rang: k};
+        avant: Case avant.genre === "acc" && avant.faite && avant.rang === k - 1;
+    }
+    then {
+        var a = accordDuDegre(p.tonique, p.degre);
+        var attendu = qualiteDuDegre(p.tonique, p.degre);
+        var dt = mod12(hauteur(a[1]) - hauteur(a[0]));
+        if (checkSAI({selection: sel, action: "UpdateTextField", input: attendu},
+                     function (s, t) { return lireQualite(String(s.input)) !== null && !memeQualite(s.input, t.input); }, true)) {
+            setSuccessOrBugMsg("Ce n'est pas la bonne qualité. Entre " + nomNote(a[0]) + " et " + nomNote(a[1]) + ", il y a " + dt + " demi-tons" + (dt === 3 ? " : c'est une tierce mineure." : " : c'est une tierce majeure.") + (attendu === "diminué" ? " Et la quinte est diminuée." : ""));
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
+rule AccordNom {
+    salience: 10;
+    when {
+        p: Probleme p.type === "accord";
+        c: Case c.genre === "acc" && !c.faite && c.nom === "nom" {nom: sel, rang: k};
+        avant: Case avant.genre === "acc" && avant.faite && avant.rang === k - 1;
+    }
+    then {
+        var attendu = nomAccordDuDegre(p.tonique, p.degre);
+        assert(new Hint("Le nom d'un accord, c'est sa fondamentale suivie de sa qualité : rien pour majeur, « m » pour mineur, « dim » pour diminué."));
+        assert(new Hint("Fondamentale : " + nomNote(noteDuDegre(p.tonique, p.degre)) + " ; qualité : " + qualiteDuDegre(p.tonique, p.degre) + "."));
+        assert(new Hint("Écris " + attendu + "."));
+        if (checkSAI({selection: sel, action: "UpdateTextField", input: attendu},
+                     function (s, t) { return memeAccord(s.input, t.input); })) {
+            modify(c, "faite", true);
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
+rule BugNomSansQualite {
+    salience: 5;
+    when {
+        p: Probleme p.type === "accord";
+        c: Case c.genre === "acc" && !c.faite && c.nom === "nom" {nom: sel, rang: k};
+        avant: Case avant.genre === "acc" && avant.faite && avant.rang === k - 1;
+    }
+    then {
+        var attendu = nomAccordDuDegre(p.tonique, p.degre);
+        if (checkSAI({selection: sel, action: "UpdateTextField", input: attendu},
+                     function (s, t) {
+                         var e = lireAccord(s.input), b = lireAccord(t.input);
+                         return e !== null && b !== null && e.fond.l === b.fond.l && e.fond.a === b.fond.a && e.qualite !== b.qualite;
+                     }, true)) {
+            setSuccessOrBugMsg("La fondamentale est bonne, mais le nom doit aussi dire la qualité : l'accord est " + qualiteDuDegre(p.tonique, p.degre) + ".");
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
+// =====================================================================
+//  3. TRANSPOSER UNE GRILLE PAR LES DEGRÉS
+// =====================================================================
+rule TranspositionAccord {
+    salience: 10;
+    when {
+        p: Probleme p.type === "transposition";
+        c: Case c.genre === "tr" && !c.faite {nom: sel, rang: k, degre: d};
+        avant: Case avant.genre === "tr" && avant.faite && avant.rang === k - 1;
+    }
+    then {
+        var attendu = nomAccordDuDegre(p.cible, d);
+        assert(new Hint("Accord " + k + " : en " + p.tonique + ", c'est " + nomAccordDuDegre(p.tonique, d) + ". Sur quel degré est-il construit ?"));
+        assert(new Hint("C'est le degré " + d + ". Cherche le degré " + d + " dans la gamme de " + p.cible + " majeur, et garde la même qualité (" + qualiteDuDegre(p.cible, d) + ")."));
+        assert(new Hint("Écris " + attendu + "."));
+        if (checkSAI({selection: sel, action: "UpdateTextField", input: attendu},
+                     function (s, t) { return memeAccord(s.input, t.input); })) {
+            modify(c, "faite", true);
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
+rule BugPasTranspose {
+    salience: 5;
+    when {
+        p: Probleme p.type === "transposition";
+        c: Case c.genre === "tr" && !c.faite {nom: sel, rang: k, degre: d};
+        avant: Case avant.genre === "tr" && avant.faite && avant.rang === k - 1;
+    }
+    then {
+        var faux = nomAccordDuDegre(p.tonique, d);
+        if (checkSAI({selection: sel, action: "UpdateTextField", input: faux},
+                     function (s, t) { return memeAccord(s.input, t.input); }, true)) {
+            setSuccessOrBugMsg("C'est l'accord de départ, en " + p.tonique + ". Il faut le même degré (" + d + ") mais dans la gamme de " + p.cible + ".");
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
+rule BugTranspositionQualitePerdue {
+    salience: 5;
+    when {
+        p: Probleme p.type === "transposition";
+        c: Case c.genre === "tr" && !c.faite {nom: sel, rang: k, degre: d};
+        avant: Case avant.genre === "tr" && avant.faite && avant.rang === k - 1;
+    }
+    then {
+        var attendu = nomAccordDuDegre(p.cible, d);
+        if (checkSAI({selection: sel, action: "UpdateTextField", input: attendu},
+                     function (s, t) {
+                         var e = lireAccord(s.input), b = lireAccord(t.input);
+                         return e !== null && b !== null && e.fond.l === b.fond.l && e.fond.a === b.fond.a && e.qualite !== b.qualite;
+                     }, true)) {
+            setSuccessOrBugMsg("La fondamentale est bonne. Mais en transposant, le degré " + d + " garde sa qualité : il reste " + qualiteDuDegre(p.cible, d) + ".");
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
+// =====================================================================
+//  4. FIN DU PROBLÈME
+// =====================================================================
+rule Termine {
+    salience: 1;
+    when {
+        p: Probleme;
+        not(c: Case !c.faite);
+    }
+    then {
+        assert(new Hint("Toutes les cases sont remplies. Clique sur « Terminé »."));
+        if (checkSAI({selection: "done", action: "ButtonPressed", input: ENTREE_BOUTON})) {
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
