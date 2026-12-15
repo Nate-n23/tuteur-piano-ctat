@@ -1,0 +1,6 @@
+// Problème 1 du tutoriel : 47 + 38
+import("competences.nools");
+import("regles.nools");
+
+global A = 47;
+global B = 38;

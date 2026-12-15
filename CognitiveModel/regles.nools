@@ -207,7 +207,7 @@ rule BugFondamentaleDecalee {
         var plus = nomNote(noteDuDegre(p.tonique, p.degre + 1));
         var moins = nomNote(noteDuDegre(p.tonique, p.degre - 1));
         if (checkSAI({selection: sel, action: "UpdateTextField", input: plus},
-                     function (s, t) { return memeCase(s, t) && memeNote(s.input, plus) || memeNote(s.input, moins); }, true)) {
+                     function (s, t) { return memeCase(s, t) && (memeNote(s.input, plus) || memeNote(s.input, moins)); }, true)) {
             setSuccessOrBugMsg("Tu as décalé d'un degré. Rappel : la tonique, " + p.tonique + ", est le degré 1. Recompte : 1 = " + p.tonique + ", 2 = la note suivante, etc.");
             halt();
         } else {

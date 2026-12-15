@@ -1,0 +1,6 @@
+// Problème 2 du tutoriel : 26 + 59
+import("competences.nools");
+import("regles.nools");
+
+global A = 26;
+global B = 59;

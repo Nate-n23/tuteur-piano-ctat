@@ -1,0 +1,11 @@
+// =====================================================================
+//  competences.nools : une compétence par règle correcte (ruleName)
+// =====================================================================
+global skill_definitions = [
+    {skillName: "unites", category: "addition", ruleName: "Unites", opportunities: 1,
+     label: "Colonne des unités", description: "Additionner les unités et n'écrire qu'un chiffre"},
+    {skillName: "retenue", category: "addition", ruleName: "Retenue", opportunities: 1,
+     label: "Retenue", description: "Reporter la retenue au-dessus des dizaines"},
+    {skillName: "dizaines", category: "addition", ruleName: "Dizaines", opportunities: 1,
+     label: "Colonne des dizaines", description: "Additionner les dizaines avec la retenue"}
+];

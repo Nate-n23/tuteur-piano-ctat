@@ -5,7 +5,7 @@
 // des fichiers .nools et la logique des règles avant de passer dans CTAT.
 const nools = require("nools");
 const fs = require("fs"), path = require("path");
-const DOSSIER = path.join(__dirname, "..", "CognitiveModel");
+let DOSSIER = path.join(__dirname, "..", "CognitiveModel");   // changé par simuler_tuto.js
 const REGLES = process.env.REGLES || "regles.nools";   // pour comparer deux versions du modèle
 
 function lireAvecImports(fichier, vus = new Set()) {
@@ -87,7 +87,9 @@ async function scenario(titre, probleme, pas) {
     }
 }
 
-(async () => {
+module.exports = {scenario, utiliserDossier: d => { DOSSIER = d; }};
+
+if (require.main === module) (async () => {
     await scenario("Gamme de Fa : chemin correct avec erreurs typiques", "gamme_fa.nools", [
         {sel: "deg2", val: "sol", attendu: "CORRECT"},
         {indice: true},
@@ -157,6 +159,11 @@ async function scenario(titre, probleme, pas) {
         {sel: "qualite", val: "mineur", attendu: "CORRECT"},
         {sel: "nom", val: "Em", attendu: "CORRECT"},
         {sel: "done", val: "-1", attendu: "CORRECT"},
+    ]);
+    await scenario("Accord du degré 6 en Do : degré voisin écrit dans une autre case", "accord_do_6.nools", [
+        {sel: "tierce", val: "sol", attendu: "FAUX"},
+        {sel: "fond", val: "sol", attendu: "ERREUR"},
+        {sel: "fond", val: "la", attendu: "CORRECT"},
     ]);
     await scenario("Gamme de Do dans le désordre", "gamme_do.nools", [
         {sel: "deg5", val: "Sol", attendu: "CORRECT"},

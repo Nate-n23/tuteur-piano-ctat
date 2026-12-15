@@ -1,0 +1,148 @@
+// =====================================================================
+//  regles.nools : le module expert du mini-tuteur (traçage de modèle)
+// =====================================================================
+import("types.nools");
+
+// Le bouton Done envoie une valeur quelconque : on accepte tout
+global ENTREE_BOUTON = "don't_care";
+
+// --- Connaissance déclarative : de petites fonctions ---
+function unitesDe(n) { return n % 10; }
+function dizainesDe(n) { return Math.floor(n / 10); }
+
+// Comparateur : même case ET même réponse (espaces ignorés).
+// Un comparateur remplace toute la comparaison de CTAT : il doit vérifier la case lui-même.
+function memeReponse(eleve, prevu) {
+    return String(eleve.selection) === String(prevu.selection) &&
+           String(eleve.input).trim() === String(prevu.input).trim();
+}
+
+// --- Règle d'amorçage : remplit la mémoire de travail au début ---
+rule Amorcage {
+    when {
+        b: Boolean b === true from true;
+    }
+    then {
+        assert(new Addition(A, B));          // A et B viennent du fichier du problème
+        assert(new Case("unites"));
+        assert(new Case("retenue"));
+        assert(new Case("dizaines"));
+        setProblemAttribute("use_backtracking", true);   // sinon les règles bug ne sont jamais essayées
+        halt();
+    }
+}
+
+// --- Règles correctes : une par étape ---
+rule Unites {
+    salience: 30;
+    when {
+        op: Addition;
+        c: Case c.nom === "unites" && !c.faite;
+    }
+    then {
+        var somme = unitesDe(op.a) + unitesDe(op.b);
+        assert(new Hint("Commence par la colonne des unités, tout à droite."));
+        assert(new Hint("Additionne les unités : " + unitesDe(op.a) + " + " + unitesDe(op.b) + " = " + somme + ". Dans la case, on n'écrit qu'un seul chiffre."));
+        assert(new Hint("Écris " + unitesDe(somme) + " dans la case des unités."));
+        if (checkSAI({selection: "unites", action: "UpdateTextField", input: String(unitesDe(somme))}, memeReponse)) {
+            modify(c, "faite", true);
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
+rule Retenue {
+    salience: 20;
+    when {
+        op: Addition;
+        c: Case c.nom === "retenue" && !c.faite;
+    }
+    then {
+        var somme = unitesDe(op.a) + unitesDe(op.b);
+        assert(new Hint("Les unités font " + somme + " : c'est plus que 9, il y a une retenue."));
+        assert(new Hint("Le chiffre des dizaines de " + somme + " part en retenue au-dessus de la colonne des dizaines."));
+        assert(new Hint("Écris " + dizainesDe(somme) + " dans la case de la retenue."));
+        if (checkSAI({selection: "retenue", action: "UpdateTextField", input: String(dizainesDe(somme))}, memeReponse)) {
+            modify(c, "faite", true);
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
+rule Dizaines {
+    salience: 10;
+    when {
+        op: Addition;
+        c: Case c.nom === "dizaines" && !c.faite;
+    }
+    then {
+        var retenue = dizainesDe(unitesDe(op.a) + unitesDe(op.b));
+        var total = dizainesDe(op.a) + dizainesDe(op.b) + retenue;
+        assert(new Hint("Additionne la colonne des dizaines, sans oublier la retenue."));
+        assert(new Hint(dizainesDe(op.a) + " + " + dizainesDe(op.b) + " + " + retenue + " (la retenue) = " + total + "."));
+        assert(new Hint("Écris " + total + " dans la case des dizaines."));
+        if (checkSAI({selection: "dizaines", action: "UpdateTextField", input: String(total)}, memeReponse)) {
+            modify(c, "faite", true);
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
+// --- Règles bug : une par erreur typique (3e argument de checkSAI = true) ---
+rule BugUnitesDeuxChiffres {
+    salience: 5;
+    when {
+        op: Addition;
+        c: Case c.nom === "unites" && !c.faite;
+    }
+    then {
+        var somme = unitesDe(op.a) + unitesDe(op.b);
+        if (checkSAI({selection: "unites", action: "UpdateTextField", input: String(somme)}, memeReponse, true)) {
+            setSuccessOrBugMsg("Dans une colonne, on n'écrit qu'un seul chiffre : " + unitesDe(somme) + ". Le " + dizainesDe(somme) + " part en retenue.");
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
+rule BugOubliRetenue {
+    salience: 5;
+    when {
+        op: Addition;
+        c: Case c.nom === "dizaines" && !c.faite;
+    }
+    then {
+        var sansRetenue = dizainesDe(op.a) + dizainesDe(op.b);
+        if (checkSAI({selection: "dizaines", action: "UpdateTextField", input: String(sansRetenue)}, memeReponse, true)) {
+            setSuccessOrBugMsg("Tu as oublié la retenue : ajoute-la aux dizaines.");
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
+// --- Fin de l'exercice : Done n'est accepté que si toutes les cases sont faites ---
+rule Termine {
+    salience: 1;
+    when {
+        op: Addition;
+        not(c: Case !c.faite);
+    }
+    then {
+        assert(new Hint("Toutes les cases sont justes. Clique sur Done."));
+        if (checkSAI({selection: "done", action: "ButtonPressed", input: ENTREE_BOUTON})) {
+            setSuccessOrBugMsg("Bravo, l'addition est terminée !");
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}

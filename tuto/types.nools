@@ -1,0 +1,38 @@
+// =====================================================================
+//  types.nools : les types de faits du mini-tuteur
+// =====================================================================
+
+// --- Trois types exigés par le traceur de modèle de CTAT (à copier tels quels) ---
+define StudentValues {
+    selection: null,
+    action: null,
+    input: null,
+    constructor: function (s, a, i) { this.selection = s; this.action = a; this.input = i; }
+}
+define TPA {
+    selection: null,
+    action: null,
+    input: null,
+    constructor: function (s, a, i) { this.selection = s; this.action = a; this.input = i; }
+}
+define Hint {
+    precedence: 0,
+    msg: "",
+    constructor: function (m, optPrecedence) { this.msg = m; this.precedence = optPrecedence || 0; }
+}
+
+// --- Nos propres types ---
+
+// Le problème : les deux nombres à additionner
+define Addition {
+    a: 0,
+    b: 0,
+    constructor: function (a, b) { this.a = a; this.b = b; }
+}
+
+// Une case de l'interface. nom = l'id du composant HTML (la « sélection » de la SAI)
+define Case {
+    nom: "",
+    faite: false,
+    constructor: function (nom) { this.nom = nom; this.faite = false; }
+}

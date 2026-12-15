@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tuto CTAT : addition posée</title>
+<!-- 1. CTAT, dans cet ordre (servi par serveur.py depuis HTML/lib/) -->
+<link rel="stylesheet" type="text/css" href="/HTML/lib/CTAT.css">
+<script src="/HTML/lib/jquery.min.js"></script>
+<script src="/HTML/lib/nools.js"></script>
+<script src="/HTML/lib/ctat.min.js"></script>
+<script src="/HTML/lib/ctatloader.js"></script>
+<!-- 2. La mise en page de notre exercice -->
+<style>
+  body { font-family: sans-serif; margin: 24px; }
+  .operation { display: grid; grid-template-columns: 40px 70px 70px; gap: 8px; align-items: center;
+               font-size: 32px; text-align: center; margin: 20px 0; }
+  .trait { grid-column: 1 / 4; border-top: 3px solid #222; }
+  .CTATTextInput { width: 60px; height: 50px; font-size: 28px; }
+  .colonne { display: flex; gap: 30px; align-items: flex-start; }
+</style>
+</head>
+<body>
+<div id="container">
+  <h1>Addition posée</h1>
+  <p>Pose l'addition : remplis les unités, la retenue, puis les dizaines.</p>
+  <div class="colonne">
+    <div>
+      <!-- 3. L'opération. Chaque case à remplir est un composant CTAT ; son id = la sélection de la SAI -->
+      <div class="operation">
+        <span></span><div id="retenue" class="CTATTextInput"></div><span></span>
+        <span></span><span id="a-d"></span><span id="a-u"></span>
+        <span>+</span><span id="b-d"></span><span id="b-u"></span>
+        <div class="trait"></div>
+        <span></span><div id="dizaines" class="CTATTextInput"></div><div id="unites" class="CTATTextInput"></div>
+      </div>
+      <!-- 4. Les boutons Hint et Done -->
+      <div id="hint" class="CTATHintButton"></div>
+      <div id="done" class="CTATDoneButton"></div>
+    </div>
+    <div>
+      <!-- 5. La fenêtre des indices et messages, et celle des compétences -->
+      <div id="HintWindow" class="CTATHintWindow"></div>
+      <div id="skills" class="CTATSkillWindow"></div>
+    </div>
+  </div>
+</div>
+<!-- 6. Afficher les deux nombres : on les lit dans le fichier du problème (global A et global B) -->
+<script>
+  var fichier = new URLSearchParams(location.search).get("question_file");
+  fetch(fichier).then(function (r) { return r.text(); }).then(function (texte) {
+    var a = /global\s+A\s*=\s*(\d+)/.exec(texte)[1], b = /global\s+B\s*=\s*(\d+)/.exec(texte)[1];
+    document.getElementById("a-d").textContent = a[0]; document.getElementById("a-u").textContent = a[1];
+    document.getElementById("b-d").textContent = b[0]; document.getElementById("b-u").textContent = b[1];
+  });
+</script>
+</body>
+</html>

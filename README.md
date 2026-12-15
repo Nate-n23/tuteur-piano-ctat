@@ -26,6 +26,8 @@ PianoTuteur/
 │   ├── competences_*.nools   compétences suivies (une liste par type de problème)
 │   └── gamme_*.nools, accord_*.nools, transposition_*.nools   les 24 problèmes
 ├── outils/generer_problemes.py   régénère les problèmes (ajouter une ligne = un problème)
+├── tuto/                     mini-tuteur d'addition posée : solution du tutoriel CTAT
+│                             (http://localhost:8000/tuto/addition.html?question_file=addition_1.nools)
 ├── outils/regles_en_avance.py   génère les règles « en avance » (cases remplies dans le désordre)
 └── tests/                    tests hors CTAT (Node.js)
 ```
@@ -112,6 +114,7 @@ problèmes avec les 24 fichiers .nools, dans l'ordre de `problemes.json`.
 npm install nools@0.4.4
 node tests/test_theorie.js     # 38 tests de théorie musicale
 node tests/simuler.js          # exécute le vrai modèle Nools sur des scénarios d'élève
+node tests/simuler_tuto.js     # même chose pour le mini-tuteur du tutoriel (dossier tuto/)
 ```
 `simuler.js` utilise un petit traceur maison qui imite `checkSAI`, `backtrack`, les indices et
 les messages. Il vérifie la syntaxe des fichiers et la logique des règles ; il ne remplace pas
