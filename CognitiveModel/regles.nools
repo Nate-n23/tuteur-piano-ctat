@@ -506,6 +506,134 @@ rule Termine {
     }
 }
 
+// =====================================================================
+//  5. ORIENTATION DE DERNIER RECOURS
+//     Ces règles ne s'appliquent que si ni la règle correcte ni une erreur
+//     typique ne correspond (salience la plus basse). Au lieu d'une case
+//     rouge muette, l'élève reçoit un message construit à partir de SA
+//     saisie (fonctions orientation… de theorie.nools), sans la réponse.
+//     modify(c, "erreurs", …) réactive les règles de la case : sans lui,
+//     CTAT ne redonne pas de message à la deuxième erreur sur la même case.
+// =====================================================================
+rule BugGammeOrientation {
+    salience: 2;
+    when {
+        p: Probleme p.type === "gamme";
+        c: Case c.genre === "deg" && !c.faite {nom: sel, rang: k};
+    }
+    then {
+        var attendu = nomNote(noteDuDegre(p.tonique, k));
+        var saisie = "";
+        if (checkSAI({selection: sel, action: "UpdateTextField", input: attendu},
+                     function (s, t) { saisie = String(s.input); return memeCase(s, t) && !memeNote(s.input, t.input); }, true)) {
+            setSuccessOrBugMsg(orientationGamme(p.tonique, k, saisie));
+            modify(c, "erreurs", c.erreurs + 1);
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
+rule BugAccordNoteOrientation {
+    salience: 2;
+    when {
+        p: Probleme p.type === "accord";
+        c: Case c.genre === "acc" && !c.faite && (c.nom === "fond" || c.nom === "tierce" || c.nom === "quinte") {nom: sel, rang: k};
+    }
+    then {
+        var attendu = nomNote(accordDuDegre(p.tonique, p.degre)[k - 1]);
+        var saisie = "";
+        if (checkSAI({selection: sel, action: "UpdateTextField", input: attendu},
+                     function (s, t) { saisie = String(s.input); return memeCase(s, t) && !memeNote(s.input, t.input); }, true)) {
+            setSuccessOrBugMsg(orientationNoteAccord(p.tonique, p.degre, k - 1, saisie));
+            modify(c, "erreurs", c.erreurs + 1);
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
+rule BugQualiteOrientation {
+    salience: 2;
+    when {
+        p: Probleme p.type === "accord";
+        c: Case c.genre === "acc" && !c.faite && c.nom === "qualite" {nom: sel};
+    }
+    then {
+        var attendu = qualiteDuDegre(p.tonique, p.degre);
+        if (checkSAI({selection: sel, action: "UpdateComboBox", input: attendu},
+                     function (s, t) { return memeCase(s, t) && !memeQualite(s.input, t.input); }, true)) {
+            setSuccessOrBugMsg("Choisis la qualité dans la liste : majeur, mineur ou diminué. Pour décider, compte les demi-tons entre la fondamentale et la tierce (4 : majeur, 3 : mineur).");
+            modify(c, "erreurs", c.erreurs + 1);
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
+rule BugNomOrientation {
+    salience: 2;
+    when {
+        p: Probleme p.type === "accord";
+        c: Case c.genre === "acc" && !c.faite && c.nom === "nom" {nom: sel};
+    }
+    then {
+        var attendu = nomAccordDuDegre(p.tonique, p.degre);
+        var saisie = "";
+        if (checkSAI({selection: sel, action: "UpdateTextField", input: attendu},
+                     function (s, t) { saisie = String(s.input); return memeCase(s, t) && !memeAccord(s.input, t.input); }, true)) {
+            setSuccessOrBugMsg(orientationNomAccord(p.tonique, p.degre, saisie, false));
+            modify(c, "erreurs", c.erreurs + 1);
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
+rule BugTranspositionOrientation {
+    salience: 2;
+    when {
+        p: Probleme p.type === "transposition";
+        c: Case c.genre === "tr" && !c.faite {nom: sel, degre: d};
+    }
+    then {
+        var attendu = nomAccordDuDegre(p.cible, d);
+        var saisie = "";
+        if (checkSAI({selection: sel, action: "UpdateTextField", input: attendu},
+                     function (s, t) { saisie = String(s.input); return memeCase(s, t) && !memeAccord(s.input, t.input); }, true)) {
+            setSuccessOrBugMsg(orientationNomAccord(p.cible, d, saisie, true));
+            modify(c, "erreurs", c.erreurs + 1);
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
+// Bouton Done cliqué alors qu'il reste des cases à remplir ou à corriger
+rule BugTermineTropTot {
+    salience: 2;
+    when {
+        p: Probleme;
+        c: Case !c.faite && c.rang > 0 {rang: r};
+        not(avant: Case !avant.faite && avant.rang > 0 && avant.rang < r);
+    }
+    then {
+        if (checkSAI({selection: "done", action: "ButtonPressed", input: ENTREE_BOUTON},
+                     function (s, t) { return String(s.selection) === "done"; }, true)) {
+            setSuccessOrBugMsg("Pas encore : il reste des cases à remplir ou à corriger (les cases justes sont en vert). Complète-les, puis clique de nouveau sur Done.");
+            modify(c, "erreurs", c.erreurs + 1);
+            halt();
+        } else {
+            backtrack();
+        }
+    }
+}
+
 // ===== RÈGLES « EN AVANCE » : générées par outils/regles_en_avance.py, ne pas modifier à la main =====
 // Même vérification que la règle correcte, pour une case remplie avant une case précédente.
 

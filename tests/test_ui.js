@@ -112,9 +112,40 @@ async function attendreMessage(page, texte) {
     await toucheSib.focus();
     await page.keyboard.press("Enter");
     assert.strictEqual(await degre4.inputValue(), "Sib", "le clavier saisit la bonne orthographe enharmonique");
+    // Orientation : une erreur hors des erreurs typiques reçoit un message, même répétée
+    await page.goto(base + "/HTML/accord.html?question_file=../CognitiveModel/accord_sol_6.nools");
+    await page.locator("#tierce input").waitFor();
+    await page.locator("#done").click();
+    await attendreMessage(page, "il reste des cases");
+    for (let i = 0; i < 2; i++) {
+      await page.locator("#tierce input").fill("la");
+      await page.locator("#tierce input").press("Enter");
+      await attendreMessage(page, "ce n'est pas la tierce");
+      await page.locator("#HintWindow").evaluate(z => { z.querySelectorAll("*").forEach(e => { if (e.childNodes.length === 1 && e.firstChild.nodeType === 3) e.firstChild.nodeValue = ""; }); });
+    }
+    assert.strictEqual(await page.locator("#ecouter-modele").count(), 1, "le bouton « Écouter la bonne réponse » est présent");
+
+    // Leçons : « Je vérifie » demande une réponse avant le corrigé
+    await page.goto(base + "/HTML/lecon_gamme.html");
+    const question = page.locator(".question").nth(2);
+    assert.strictEqual(await question.locator(".corrige").isVisible(), false, "le corrigé est caché au départ");
+    await question.locator("input").fill("La#");
+    await question.locator("button", { hasText: "Vérifier" }).click();
+    assert.match(await question.locator(".retour").innerText(), /bonne touche/, "diagnostic d'enharmonie");
+    await question.locator("input").fill("Sib");
+    await question.locator("input").press("Enter");
+    assert.match(await question.locator(".retour").innerText(), /Juste/, "réponse juste reconnue");
+    assert.strictEqual(await question.locator(".corrige").isVisible(), true, "le corrigé s'affiche après la bonne réponse");
+    await page.goto(base + "/HTML/lecon_bases.html");
+    assert.ok(await page.locator(".terme").count() > 5, "les mots techniques ont une définition");
+    assert.ok(await page.locator("#lexique-liste dt").count() > 20, "le lexique est affiché");
+    await page.goto(base + "/HTML/index.html");
+    await page.locator(".etape-carte").first().waitFor();
+    assert.strictEqual(await page.locator(".etape-carte").count(), 4, "l'accueil présente les 4 étapes");
+
     assert.deepStrictEqual(erreursPage, [], "aucune erreur JavaScript dans les pages testées");
 
-    console.log("Tests UI Playwright réussis (qualité répétée, clavier accessible et saisie optionnelle).");
+    console.log("Tests UI Playwright réussis (qualité répétée, clavier accessible, orientation des erreurs, Je vérifie, accueil).");
   } catch (erreur) {
     console.error(erreur);
     if (sortie) console.error("Sortie du serveur :\n" + sortie);

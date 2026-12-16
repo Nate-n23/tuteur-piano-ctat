@@ -1,3 +1,4 @@
+[hidden] { display: none !important; }
 :root {
   --encre: #1b2430; --doux: #5a6677; --fond: #f6f3ec; --carte: #fffdf8; --trait: #ddd6c8;
   --accent: #b4532a; --accent-clair: #f3dccf; --bleu: #24507a; --ok: #2f7a4b;
@@ -106,3 +107,86 @@ details.quiz p { margin: 6px 0 2px; color: var(--ok); font-weight: 600; }
 .bouton-discret { cursor: pointer; background: transparent; border: 1px solid var(--trait); border-radius: 6px; padding: 3px 9px; font-size: 13px; color: var(--doux); }
 .bouton-discret:hover { border-color: var(--bleu); color: var(--bleu); }
 .fait-badge { color: var(--ok); font-weight: 700; }
+
+/* ---- Lexique : mots techniques avec définition au survol ou au toucher ---- */
+.terme { border-bottom: 1px dotted var(--bleu); cursor: help; position: relative; }
+.terme:hover::after, .terme:focus::after {
+  content: attr(data-def); position: absolute; left: 0; top: 130%; z-index: 20; width: max-content; max-width: min(300px, 80vw);
+  background: var(--encre); color: #fff; font-size: 14px; font-weight: 400; line-height: 1.45; padding: 8px 11px; border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(0,0,0,.18); white-space: normal; text-transform: none; letter-spacing: 0; }
+.terme:focus { outline: 2px solid var(--bleu); outline-offset: 2px; border-radius: 2px; }
+.lexique dl { display: grid; grid-template-columns: minmax(130px, max-content) 1fr; gap: 6px 16px; margin: 6px 0 0; }
+.lexique dt { font-weight: 700; color: var(--bleu); }
+.lexique dd { margin: 0; font-size: 15px; line-height: 1.45; }
+@media (max-width: 600px) { .lexique dl { grid-template-columns: 1fr; } .lexique dd { margin-bottom: 8px; } }
+.lecon .rappel { background: #eef3f8; border-color: #c9d8e8; }
+.lecon table button.mini { cursor: pointer; border: 1px solid var(--bleu); color: var(--bleu); background: #fff; border-radius: 14px; padding: 2px 10px; }
+
+/* ---- « Je vérifie » : réponse écrite avant le corrigé ---- */
+.question { border: 1px solid var(--trait); border-radius: 10px; padding: 10px 14px; margin: 8px 0; background: #fff; }
+.question .q { margin: 0 0 8px; font-size: 16px; font-weight: 600; }
+.question.juste { border-color: var(--ok); background: #f1f8f3; }
+.question.faux { border-color: #d9a58f; }
+.zone-reponse { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.champ-reponse { font-size: 16px; padding: 7px 10px; border: 1px solid var(--trait); border-radius: 6px; min-width: 200px; flex: 0 1 260px; }
+.champ-reponse:focus { outline: 2px solid var(--bleu); outline-offset: 1px; }
+.bouton-petit { cursor: pointer; border: 1px solid var(--bleu); color: #fff; background: var(--bleu); border-radius: 6px; padding: 7px 12px; font-size: 14px; }
+.bouton-petit:hover { filter: brightness(1.1); }
+.bouton-lien { cursor: pointer; border: 0; background: none; color: var(--bleu); text-decoration: underline; font-size: 14px; padding: 4px; }
+.choix { display: flex; flex-wrap: wrap; gap: 8px; }
+.choix button { cursor: pointer; border: 1px solid var(--trait); background: var(--carte); border-radius: 18px; padding: 6px 14px; font-size: 15px; }
+.choix button:hover { border-color: var(--bleu); }
+.choix button[aria-checked="true"] { border-color: var(--bleu); background: #e6eef7; color: var(--bleu); font-weight: 600; }
+.question .retour { margin-top: 6px; font-size: 15px; min-height: 1px; }
+.question.juste .retour { color: var(--ok); font-weight: 600; }
+.question.faux .retour { color: #a3401e; }
+.question .corrige { margin-top: 6px; padding: 6px 10px; border-left: 3px solid var(--ok); background: #f1f8f3; font-size: 15px; }
+
+/* ---- Accueil ---- */
+.accueil .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 26px; align-items: center; padding: 18px 0 8px; }
+@media (max-width: 860px) { .accueil .hero { grid-template-columns: 1fr; } }
+.accueil .sur-titre { display: inline-block; font-size: 13px; letter-spacing: .8px; text-transform: uppercase; color: var(--accent); font-weight: 700; margin-bottom: 8px; }
+.accueil .hero h1 { font-size: 34px; line-height: 1.15; margin: 0 0 12px; }
+.accueil .hero p { font-size: 17px; line-height: 1.55; color: #33404f; margin: 0 0 16px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.hero-actions .cta { margin: 0; }
+.cta.secondaire { background: #fff; color: var(--bleu); border: 2px solid var(--bleu); }
+.hero-clavier { padding: 16px; box-shadow: 0 10px 30px rgba(60,40,10,.08); }
+.hero-legende { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; font-size: 14px; color: var(--doux); }
+.titre-section { font-size: 21px; margin: 26px 0 12px; }
+.pour-qui { background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 16px 20px; margin: 16px 0 6px; }
+.pour-qui h2 { font-size: 18px; margin: 0 0 10px; }
+.trois { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.quatre { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+@media (max-width: 860px) { .trois, .quatre { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .trois, .quatre { grid-template-columns: 1fr; } }
+.trois div { font-size: 15px; line-height: 1.5; color: #33404f; }
+.trois b { display: block; color: var(--encre); margin-bottom: 2px; }
+.jauge { display: inline-block; width: 180px; height: 8px; background: #e7e0d2; border-radius: 4px; overflow: hidden; vertical-align: middle; }
+.jauge > span { display: block; height: 100%; background: var(--ok); border-radius: 4px; }
+.jauge.petite { width: 100%; height: 5px; margin-top: 8px; }
+.chemin { list-style: none; padding: 0; margin: 0; position: relative; }
+.chemin::before { content: ""; position: absolute; left: 21px; top: 10px; bottom: 10px; width: 3px; background: var(--trait); border-radius: 2px; }
+.etape-carte { position: relative; display: flex; gap: 16px; margin-bottom: 14px; }
+.etape-carte .numero { flex: 0 0 44px; height: 44px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; font-size: 19px;
+  display: flex; align-items: center; justify-content: center; z-index: 1; box-shadow: 0 0 0 5px var(--fond); }
+.etape-carte.complete .numero { background: var(--ok); }
+.etape-carte .contenu { flex: 1; background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; padding: 14px 18px; }
+.etape-carte .entete { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.etape-carte h3 { margin: 0; font-size: 19px; }
+.etape-carte .duree { font-size: 13px; color: var(--doux); }
+.etape-carte p { margin: 6px 0; font-size: 15px; color: #33404f; line-height: 1.45; }
+.etape-carte .saura { color: var(--bleu); }
+.etape-carte .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.bouton-lecon, .bouton-exo { display: inline-block; text-decoration: none; border-radius: 8px; padding: 8px 14px; font-weight: 600; font-size: 15px; }
+.bouton-lecon { background: var(--accent); color: #fff; }
+.bouton-exo { background: #fff; color: var(--bleu); border: 1px solid var(--bleu); }
+.etape-carte .compte { font-size: 14px; color: var(--doux); }
+.etape-carte details { margin-top: 8px; }
+.etape-carte summary { cursor: pointer; font-size: 14px; color: var(--bleu); }
+.etape-carte details ol { margin: 6px 0 0; padding-left: 22px; }
+.etape-carte details a { color: var(--bleu); font-size: 14px; line-height: 1.8; }
+.aide-carte { background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; padding: 14px; font-size: 15px; }
+.aide-carte .pastille { display: block; font-size: 24px; margin-bottom: 4px; }
+.aide-carte p { margin: 4px 0 0; color: #33404f; line-height: 1.45; font-size: 14px; }
+.pied { font-size: 13px; color: var(--doux); text-align: center; margin: 26px 0 0; }

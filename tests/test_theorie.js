@@ -59,5 +59,22 @@ eq(T.enharmonieFausse("La#", "Sib"), true, "La# au lieu de Sib");
 eq(T.alterationFausse("Fa", "Fa#"), true, "Fa au lieu de Fa#");
 eq(T.alterationFausse("Fa#", "Fa#"), false, "Fa# correct");
 
+// Messages d'orientation (aucune ne doit contenir la réponse attendue)
+const contient = (m, mot) => new RegExp("(^|[^A-Za-zéû])" + mot + "([^A-Za-z#béû]|$)").test(m);
+eq(T.alterationsTexte("Do"), "aucune altération (que des touches blanches)", "altérations de Do");
+eq(T.alterationsTexte("Sib"), "2 altérations : Sib et Mib", "altérations de Sib");
+eq(T.degreDansGamme("Sol", T.lireNote("Fa#")), 7, "Fa# degré 7 de Sol");
+eq(T.degreDansGamme("Sol", T.lireNote("Fa")), 0, "Fa hors de Sol");
+eq(/reconnais/.test(T.orientationGamme("Fa", 4, "x")), true, "saisie illisible");
+eq(/lettre suivante/.test(T.orientationGamme("Fa", 4, "Do")), true, "gamme : mauvaise lettre");
+eq(/partie de l'accord, mais ce n'est pas la tierce/.test(T.orientationNoteAccord("Do", 6, 1, "Mi")), true, "quinte écrite dans la tierce");
+eq(/pas dans la gamme de Sol/.test(T.orientationNoteAccord("Sol", 6, 0, "Fa")), true, "fondamentale hors gamme");
+eq(/degré 5, pas le degré 6/.test(T.orientationNoteAccord("Do", 6, 0, "Sol")), true, "fondamentale : autre degré");
+eq(/bonne touche/.test(T.orientationNoteAccord("Fa", 4, 0, "La#")), true, "fondamentale enharmonique");
+eq(/degré 2, pas le degré 6/.test(T.orientationNomAccord("Ré", 6, "Mim", true)), true, "transposition : autre degré");
+eq(/pas dans la gamme de Ré/.test(T.orientationNomAccord("Ré", 6, "Fa", true)), true, "transposition : hors gamme");
+eq(/sa tierce ou sa quinte/.test(T.orientationNomAccord("Do", 6, "Do", false)), true, "nom commencé par la tierce");
+eq(contient(T.orientationNoteAccord("Do", 6, 0, "Sol"), "La"), false, "le message ne donne pas la réponse");
+
 console.log(`${ok} tests réussis, ${ko} échecs`);
 process.exit(ko ? 1 : 0);

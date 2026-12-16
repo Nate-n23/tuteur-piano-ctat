@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 0 · Les bases · Tuteur de piano</title>
+<link rel="stylesheet" href="piano.css">
+<script src="piano.js"></script>
+</head>
+<body>
+<div id="container" class="lecon">
+  <nav class="nav"><a class="lien" href="index.html">← Accueil</a><a class="lien suivant" href="lecon_gamme.html">Leçon 1 : la gamme majeure →</a></nav>
+  <h1>Leçon 0 · Les bases</h1>
+  <p class="chapeau">Tu n'as jamais fait de musique ? Cette leçon est faite pour toi. Elle explique, à partir de zéro, les mots utilisés dans tout le tuteur. Compte 15 minutes. Les mots soulignés en pointillés ont une définition : passe la souris dessus ou touche-les.</p>
+  <div class="clavier-fixe"><div class="panneau"><div id="clavier" class="clavier"></div><div class="legende">Ce clavier montre deux octaves. Clique sur les touches pour les entendre ; les boutons ▶ de la leçon y allument les notes jouées.</div></div></div>
+
+  <section>
+    <h2>1. Les 7 notes</h2>
+    <p>En musique, on donne un nom à chaque son. Il n'y a que <b>7 noms</b> : <b>Do, Ré, Mi, Fa, Sol, La, Si</b>. Après Si, on recommence à Do, mais plus aigu. C'est tout l'alphabet de la musique.</p>
+    <div class="ecoute"><button type="button" onclick="Piano.jouerNotes(['Do','Ré','Mi','Fa','Sol','La','Si','Do'])">▶ Do, Ré, Mi, Fa, Sol, La, Si, Do</button></div>
+    <p>Les partitions anglaises utilisent des lettres : Do = C, Ré = D, Mi = E, Fa = F, Sol = G, La = A, Si = B. Le tuteur accepte les deux.</p>
+  </section>
+
+  <section>
+    <h2>2. Se repérer sur le clavier</h2>
+    <p>Regarde les touches noires : elles vont par <b>groupes de 2</b> et par <b>groupes de 3</b>. C'est ce qui permet de se repérer.</p>
+    <ul>
+      <li><b>Do</b> est la touche blanche juste à gauche d'un groupe de <b>2</b> touches noires.</li>
+      <li><b>Fa</b> est la touche blanche juste à gauche d'un groupe de <b>3</b> touches noires.</li>
+    </ul>
+    <div class="ecoute"><button type="button" onclick="Piano.jouerNotes(['Do','Do'])">▶ Montrer les Do</button><button type="button" onclick="Piano.jouerNotes(['Fa','Fa'])">▶ Montrer les Fa</button></div>
+    <p>De Do jusqu'au Do suivant, il y a <b>12 touches</b> : 7 blanches et 5 noires. Cette distance s'appelle une <b>octave</b>. Les deux Do portent le même nom parce qu'ils sonnent pareil, l'un plus aigu que l'autre.</p>
+    <div class="ecoute"><button type="button" onclick="Piano.jouerNotes(['Do','Do'],'accord')">▶ Do et le Do suivant, ensemble</button></div>
+  </section>
+
+  <section>
+    <h2>3. Mesurer une distance : le demi-ton et le ton</h2>
+    <p>Pour construire des gammes et des accords, on mesure l'écart entre deux notes en comptant des touches.</p>
+    <ul>
+      <li>Un <b>demi-ton</b> : on passe d'une touche à sa <b>voisine immédiate</b>, noire ou blanche. C'est le plus petit écart.</li>
+      <li>Un <b>ton</b> = <b>2 demi-tons</b> : on saute une touche.</li>
+    </ul>
+    <div class="ecoute"><button type="button" onclick="Piano.jouerNotes(['Do','Do#'])">▶ Do → Do# : 1 demi-ton</button><button type="button" onclick="Piano.jouerNotes(['Do','Ré'])">▶ Do → Ré : 1 ton</button></div>
+    <p class="regle">Attention : entre <b>Mi et Fa</b>, et entre <b>Si et Do</b>, il n'y a pas de touche noire. Ces touches blanches sont donc voisines : un seul demi-ton les sépare.</p>
+    <div class="ecoute"><button type="button" onclick="Piano.jouerNotes(['Mi','Fa'])">▶ Mi → Fa : 1 demi-ton</button><button type="button" onclick="Piano.jouerNotes(['Si','Do'])">▶ Si → Do : 1 demi-ton</button></div>
+  </section>
+
+  <section>
+    <h2>4. Les touches noires : dièse et bémol</h2>
+    <p>Les touches noires n'ont pas de nom à elles : on les nomme à partir d'une touche blanche voisine.</p>
+    <ul>
+      <li>Le <b>dièse</b> (#) <b>monte</b> d'un demi-ton : <b>Fa#</b> est la touche juste à droite de Fa.</li>
+      <li>Le <b>bémol</b> (b) <b>descend</b> d'un demi-ton : <b>Sib</b> est la touche juste à gauche de Si.</li>
+    </ul>
+    <div class="ecoute"><button type="button" onclick="Piano.jouerNotes(['Fa','Fa#'])">▶ Fa → Fa#</button><button type="button" onclick="Piano.jouerNotes(['Si','Sib'])">▶ Si → Sib</button></div>
+    <p>Une touche noire a donc <b>deux noms</b> : Fa# et Solb désignent la même touche. On choisit le nom selon la gamme : la leçon 1 explique comment.</p>
+  </section>
+
+  <section>
+    <h2>5. Qu'est-ce qu'une gamme ?</h2>
+    <p>Une <b>gamme</b>, c'est une suite de notes jouées en montant, d'une note de départ jusqu'à la même note une octave plus haut. La note de départ s'appelle la <b>tonique</b> : elle donne son nom à la gamme.</p>
+    <p>Imagine un escalier. Toutes les gammes montent de la tonique à l'octave, mais leurs marches n'ont pas toutes la même hauteur : certaines valent un ton, d'autres un demi-ton. <b>L'ordre des marches</b>, la <b>formule</b>, donne à chaque gamme sa couleur.</p>
+    <p class="regle">Un chant utilise surtout les notes d'une gamme : c'est son « alphabet ». On dit qu'il est <b>dans une tonalité</b>. « Ce chant est en Sol majeur » veut dire qu'il utilise les notes de la gamme de Sol majeur et qu'il revient se poser sur Sol.</p>
+  </section>
+
+  <section>
+    <h2>6. Pourquoi commencer par la gamme majeure ?</h2>
+    <ul>
+      <li><b>C'est la plus utilisée.</b> La plupart des chants d'église, du gospel et de la variété sont en majeur.</li>
+      <li><b>C'est la référence.</b> Les degrés, les accords majeurs et mineurs, la transposition : tout ce que tu apprendras ensuite se définit à partir d'elle. Les autres gammes se décrivent souvent en la comparant à elle.</li>
+      <li><b>Elle est facile à voir.</b> La gamme de Do majeur n'utilise que les touches blanches, de Do à Do.</li>
+    </ul>
+    <div class="ecoute"><button type="button" onclick="Piano.jouerNotes(['Do','Ré','Mi','Fa','Sol','La','Si','Do'])">▶ La gamme de Do majeur</button></div>
+  </section>
+
+  <section>
+    <h2>7. Les autres gammes, pour les reconnaître</h2>
+    <p>Il existe beaucoup d'autres gammes. Ce tuteur ne travaille que la gamme majeure, mais écoute les principales pour entendre la différence :</p>
+    <table>
+      <tr><th>Gamme</th><th>Exemple</th><th>Ce qu'on entend</th><th></th></tr>
+      <tr><td class="fort">Majeure</td><td>Do Ré Mi Fa Sol La Si</td><td>claire, joyeuse, stable</td><td><button type="button" class="mini" onclick="Piano.jouerNotes(['Do','Ré','Mi','Fa','Sol','La','Si','Do'])">▶</button></td></tr>
+      <tr><td class="fort">Mineure naturelle</td><td>La Si Do Ré Mi Fa Sol<br><small>(touches blanches à partir de La)</small></td><td>plus sombre, triste ou recueillie</td><td><button type="button" class="mini" onclick="Piano.jouerNotes(['La','Si','Do','Ré','Mi','Fa','Sol','La'])">▶</button></td></tr>
+      <tr><td class="fort">Mineure harmonique</td><td>La Si Do Ré Mi Fa Sol#</td><td>dramatique, un peu orientale</td><td><button type="button" class="mini" onclick="Piano.jouerNotes(['La','Si','Do','Ré','Mi','Fa','Sol#','La'])">▶</button></td></tr>
+      <tr><td class="fort">Pentatonique</td><td>Do Ré Mi Sol La<br><small>(5 notes seulement)</small></td><td>simple, très présente dans les musiques traditionnelles</td><td><button type="button" class="mini" onclick="Piano.jouerNotes(['Do','Ré','Mi','Sol','La','Do'])">▶</button></td></tr>
+      <tr><td class="fort">Chromatique</td><td>les 12 touches, de demi-ton en demi-ton</td><td>sert à passer d'une note à l'autre</td><td><button type="button" class="mini" onclick="Piano.jouerNotes(['Do','Do#','Ré','Ré#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si','Do'])">▶</button></td></tr>
+    </table>
+    <p>Tu croiseras aussi les « modes » (dorien, mixolydien…) : ce sont des gammes obtenues en partant d'un autre degré de la gamme majeure. Raison de plus pour bien connaître celle-ci d'abord.</p>
+  </section>
+
+  <section>
+    <h2>8. Qu'est-ce qu'un degré ?</h2>
+    <p>Un <b>degré</b>, c'est le <b>numéro</b> d'une note dans sa gamme : la tonique est le degré 1, la note suivante le degré 2, et ainsi de suite jusqu'au degré 7. Comme les numéros des marches d'un escalier : la marche 1 est toujours en bas, quelle que soit la maison.</p>
+    <table>
+      <tr><th>Degré</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr>
+      <tr><td>En Do majeur</td><td>Do</td><td>Ré</td><td>Mi</td><td>Fa</td><td class="fort">Sol</td><td>La</td><td>Si</td></tr>
+      <tr><td>En Sol majeur</td><td>Sol</td><td>La</td><td>Si</td><td>Do</td><td class="fort">Ré</td><td>Mi</td><td>Fa#</td></tr>
+    </table>
+    <p>Le degré 5 est Sol en Do majeur, et Ré en Sol majeur : la note change, mais son <b>rôle</b> dans la gamme reste le même. C'est pour cela que les musiciens parlent en degrés : « joue un 1 – 4 – 5 » se comprend dans n'importe quelle tonalité.</p>
+    <p>On écrit souvent les degrés en <b>chiffres romains</b> : I, II, III, IV, V, VI, VII. Dans les consignes des exercices d'accords, la minuscule (ii, vi) annonce un accord mineur et le petit rond (vii°) un accord diminué : la leçon 2 explique ces mots.</p>
+  </section>
+
+  <section id="lexique">
+    <h2>9. Les mots à retenir</h2>
+    <p>Reviens ici quand un mot t'échappe. Le lien « Lexique » des pages d'exercices mène à ce tableau.</p>
+    <div id="lexique-liste" class="lexique"></div>
+  </section>
+
+  <section>
+    <h2>Je vérifie</h2>
+    <p>Écris ta réponse, puis clique sur « Vérifier ». Tu peux voir le corrigé quand tu veux.</p>
+    <div class="question" data-type="nombre" data-reponse="7" data-aide="Compte les noms : Do, Ré, Mi… jusqu'à Si."><p class="q">Combien y a-t-il de noms de notes différents ?</p><div class="corrige">7 : Do, Ré, Mi, Fa, Sol, La, Si.</div></div>
+    <div class="question" data-type="note" data-reponse="Do" data-ecoute="Do"><p class="q">Quelle touche blanche se trouve juste à gauche d'un groupe de 2 touches noires ?</p><div class="corrige">Do.</div></div>
+    <div class="question" data-type="nombre" data-reponse="2" data-aide="Un ton saute une touche : combien de petits pas d'une touche à la voisine ?"><p class="q">Combien de demi-tons y a-t-il dans un ton ?</p><div class="corrige">2 : un ton saute une touche.</div></div>
+    <div class="question" data-type="choix" data-options="un ton|un demi-ton" data-reponse="un demi-ton" data-aide="Regarde le clavier : y a-t-il une touche noire entre Mi et Fa ?" data-ecoute="Mi,Fa"><p class="q">Entre Mi et Fa, y a-t-il un ton ou un demi-ton ?</p><div class="corrige">Un demi-ton : il n'y a pas de touche noire entre Mi et Fa.</div></div>
+    <div class="question" data-type="note" data-reponse="Sib" data-ecoute="Si,Sib"><p class="q">Comment s'appelle la touche noire juste à gauche de Si, avec un bémol ?</p><div class="corrige">Sib (Si bémol). C'est aussi La#.</div></div>
+    <div class="question" data-type="note" data-reponse="Sol" data-ecoute="Do,Ré,Mi,Fa,Sol"><p class="q">Quel est le degré 5 de la gamme de Do majeur ?</p><div class="corrige">Sol : Do (1), Ré (2), Mi (3), Fa (4), Sol (5).</div></div>
+    <div class="question" data-type="choix" data-options="majeure|mineure" data-reponse="mineure" data-aide="Écoute les deux gammes dans le tableau de la partie 7."><p class="q">Laquelle de ces deux gammes sonne en général plus sombre ?</p><div class="corrige">La gamme mineure.</div></div>
+  </section>
+  <a class="cta" href="lecon_gamme.html">Leçon 1 : la gamme majeure →</a>
+</div>
+</body>
+</html>

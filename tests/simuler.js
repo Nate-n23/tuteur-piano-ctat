@@ -163,18 +163,18 @@ if (require.main === module) (async () => {
         {sel: "done", val: "-1", attendu: "CORRECT"},
     ]);
     await scenario("Gamme de Sol : capture de Nathan (fa en degré 4)", "gamme_sol.nools", [
-        {sel: "deg4", val: "fa", attendu: "FAUX"},
+        {sel: "deg4", val: "fa", attendu: "ERREUR"},
         {sel: "deg4", val: "do", attendu: "CORRECT"},
         {sel: "deg7", val: "fa", attendu: "ERREUR"},
         {sel: "deg7", val: "fa#", attendu: "CORRECT"},
     ]);
     await scenario("Accord du degré 6 en Sol : capture de Nathan", "accord_sol_6.nools", [
-        {sel: "quinte", val: "mi", attendu: "FAUX"},
+        {sel: "quinte", val: "mi", attendu: "ERREUR"},
         {sel: "fond", val: "mi", attendu: "CORRECT"},
-        {sel: "tierce", val: "do#", attendu: "FAUX"},
-        {sel: "quinte", val: "mi", attendu: "FAUX"},
+        {sel: "tierce", val: "do#", attendu: "ERREUR"},
+        {sel: "quinte", val: "mi", attendu: "ERREUR"},
         {sel: "qualite", val: "majeur", attendu: "ERREUR"},
-        {sel: "nom", val: "Am", attendu: "FAUX"},
+        {sel: "nom", val: "Am", attendu: "ERREUR"},
         {sel: "nom", val: "E", attendu: "ERREUR"},
         {indice: true},
         {sel: "tierce", val: "sol", attendu: "CORRECT"},
@@ -184,7 +184,7 @@ if (require.main === module) (async () => {
         {sel: "done", val: "-1", attendu: "CORRECT"},
     ]);
     await scenario("Accord du degré 6 en Do : degré voisin écrit dans une autre case", "accord_do_6.nools", [
-        {sel: "tierce", val: "sol", attendu: "FAUX"},
+        {sel: "tierce", val: "sol", attendu: "ERREUR"},
         {sel: "fond", val: "sol", attendu: "ERREUR"},
         {sel: "fond", val: "la", attendu: "CORRECT"},
     ]);
@@ -244,6 +244,14 @@ if (require.main === module) (async () => {
         {sel: "qualite", val: "mineur", attendu: "CORRECT"},
         {sel: "nom", val: "Gm", attendu: "CORRECT"},
         {sel: "done", val: "-1", attendu: "CORRECT"},
+    ]);
+    await scenario("Orientation : erreurs hors des erreurs typiques et Done trop tôt", "transposition_do_re.nools", [
+        {sel: "done", val: "-1", attendu: "ERREUR"},
+        {sel: "acc1", val: "bonjour", attendu: "ERREUR"},
+        {sel: "acc1", val: "Ré", attendu: "CORRECT"},
+        {sel: "acc2", val: "Mim", attendu: "ERREUR"},
+        {sel: "acc2", val: "Fa", attendu: "ERREUR"},
+        {sel: "acc2", val: "Sim", attendu: "CORRECT"},
     ]);
     // tous les problèmes se chargent et donnent un premier indice
     const fichiers = fs.readdirSync(DOSSIER).filter(f => /^(gamme|accord|transposition)_/.test(f));

@@ -3,71 +3,126 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tuteur de piano</title>
+<title>Tuteur de piano · Apprendre les gammes et les accords</title>
 <link rel="stylesheet" href="piano.css">
+<script src="piano.js"></script>
 </head>
-<body>
-<div id="container" class="lecon" style="max-width:1060px">
-  <h1>Tuteur de piano</h1>
-  <p class="chapeau">Apprends à construire les gammes majeures et les accords, puis à transposer une suite d'accords.
-    Chaque parcours commence par une courte leçon. Viennent ensuite des exercices où le tuteur vérifie chaque étape
-    et t'aide quand tu bloques.</p>
+<body class="accueil">
+<div id="container" style="max-width:1080px">
+
+  <header class="hero">
+    <div class="hero-texte">
+      <span class="sur-titre">Tuteur de piano · pour débutants</span>
+      <h1>Apprends à construire gammes et accords, pas à pas</h1>
+      <p>Aucune connaissance musicale n'est nécessaire. Tu commences par les bases, puis un tuteur vérifie chaque étape de tes exercices, t'explique tes erreurs et te donne des indices quand tu bloques.</p>
+      <div class="hero-actions">
+        <a class="cta" id="cta-principal" href="lecon_bases.html">Commencer par les bases →</a>
+        <a class="cta secondaire" id="cta-reprendre" href="#" hidden>Reprendre</a>
+      </div>
+    </div>
+    <div class="hero-clavier panneau">
+      <div id="clavier" class="clavier"></div>
+      <div class="hero-legende">
+        <span>Essaie : clique sur les touches.</span>
+        <button type="button" class="bouton-petit" onclick="Piano.jouerGrille(['Do','Lam','Fa','Sol'])">▶ Ce que tu sauras jouer</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="pour-qui">
+    <h2>Ce tuteur est fait pour toi si…</h2>
+    <div class="trois">
+      <div><b>Tu débutes de zéro.</b> Tu ne sais pas encore ce qu'est une gamme ou un degré : la leçon 0 explique tout, avec des sons.</div>
+      <div><b>Tu veux accompagner des chants.</b> À la fin, tu sais trouver les accords d'une tonalité et les changer de tonalité.</div>
+      <div><b>Tu apprends à ton rythme.</b> Une leçon courte, puis des exercices : le tuteur te guide case par case.</div>
+    </div>
+  </section>
 
   <div class="barre-progres" id="barre-progres"></div>
-  <div class="parcours" id="parcours"></div>
+
+  <section>
+    <h2 class="titre-section">Ton parcours, en 4 étapes</h2>
+    <ol class="chemin" id="parcours"></ol>
+  </section>
 
   <section class="mode-emploi">
-    <h2>Comment utiliser les exercices</h2>
-    <ul>
-      <li>Écris ta réponse dans une case et valide avec la touche <b>Entrée</b>. Pour une note, écris par exemple <i>Fa#</i> ou <i>Sib</i> ; pour un accord, <i>Lam</i> ou <i>Am</i>.</li>
-      <li>La case devient <b style="color:#2f7a4b">verte</b> si c'est juste, <b style="color:#c0392b">rouge</b> sinon. Lis alors le message à droite : il explique ce qui ne va pas.</li>
-      <li>Bloqué ? Clique sur <b>Hint</b> (?) : chaque clic donne un indice plus précis.</li>
-      <li>Quand toutes les cases sont vertes, clique sur <b>Done</b> (✔), puis sur « Exercice suivant ».</li>
-      <li>Clique sur les touches du clavier pour les entendre. « Écouter ma réponse » fait entendre ce que tu as écrit.</li>
-    </ul>
+    <h2 class="titre-section">Comment le tuteur t'aide pendant les exercices</h2>
+    <div class="quatre">
+      <div class="aide-carte"><span class="pastille">✏️</span><b>Écris ta réponse</b><p>Une note par case (<i>Fa#</i>, <i>Sib</i>) ou un accord (<i>Lam</i>, <i>Am</i>), puis la touche <b>Entrée</b>.</p></div>
+      <div class="aide-carte"><span class="pastille">🟢</span><b>Vert ou rouge</b><p>Vert : c'est juste. Rouge : lis le message à droite, il explique ce qui ne va pas sans donner la réponse.</p></div>
+      <div class="aide-carte"><span class="pastille">💡</span><b>Bloqué ? Hint</b><p>Le bouton <b>Hint</b> (?) donne un indice, de plus en plus précis à chaque clic.</p></div>
+      <div class="aide-carte"><span class="pastille">🔊</span><b>Écoute</b><p>Compare ta réponse et la bonne réponse à l'oreille. Quand tout est vert, clique sur <b>Done</b> (✔).</p></div>
+    </div>
   </section>
+  <p class="pied">Projet STI · ENSPY · réalisé avec CTAT (Carnegie Mellon University). Le tuteur suit tes compétences avec le traçage bayésien des connaissances.</p>
 </div>
 <script>
-var PARCOURS = [
-  {page: "gamme.html", lecon: "lecon_gamme.html", titre: "La gamme majeure",
-   texte: "Tons, demi-tons, dièses et bémols : construire la gamme majeure de n'importe quelle tonalité."},
-  {page: "accord.html", lecon: "lecon_accords.html", titre: "Les accords des degrés",
-   texte: "Construire l'accord de chaque degré d'une gamme et dire s'il est majeur, mineur ou diminué."},
-  {page: "transposition.html", lecon: "lecon_transposition.html", titre: "Transposer par les degrés",
-   texte: "Rejouer une suite d'accords dans une autre tonalité, en pensant en degrés."}
+var ETAPES = [
+  {lecon: "lecon_bases.html", titre: "Les bases", duree: "15 min",
+   texte: "Les notes, le clavier, le ton et le demi-ton, ce qu'est une gamme et un degré.",
+   saura: "te repérer sur le clavier et comprendre le vocabulaire du tuteur"},
+  {page: "gamme.html", lecon: "lecon_gamme.html", titre: "La gamme majeure", duree: "15 min + exercices",
+   texte: "La formule T-T-½-T-T-T-½, les dièses et les bémols.",
+   saura: "construire la gamme majeure de n'importe quelle tonalité"},
+  {page: "accord.html", lecon: "lecon_accords.html", titre: "Les accords des degrés", duree: "15 min + exercices",
+   texte: "Fondamentale, tierce, quinte ; accords majeurs, mineurs et diminués.",
+   saura: "trouver l'accord de chaque degré et dire s'il est majeur ou mineur"},
+  {page: "transposition.html", lecon: "lecon_transposition.html", titre: "Transposer par les degrés", duree: "10 min + exercices",
+   texte: "Rejouer une suite d'accords dans une autre tonalité.",
+   saura: "accompagner un chant plus haut ou plus bas"}
 ];
+function lireFinis() {
+  try { return JSON.parse(localStorage.getItem("piano_tuteur_finis") || "[]"); } catch (e) { return []; }
+}
+function lien(p) { return p.interface + "?question_file=../CognitiveModel/" + p.fichier; }
 fetch("problemes.json").then(function (r) { return r.json(); }).then(function (liste) {
-  var zone = document.getElementById("parcours");
-  var barre = document.getElementById("barre-progres");
-  function lireFinis() {
-    try { return JSON.parse(localStorage.getItem("piano_tuteur_finis") || "[]"); } catch (e) { return []; }
-  }
+  var zone = document.getElementById("parcours"), barre = document.getElementById("barre-progres");
   function afficher() {
     var finis = lireFinis();
-    var nbFinis = liste.filter(function (p) { return finis.indexOf(p.fichier) >= 0; }).length;
-    if (barre) {
-      barre.innerHTML = '<span>Progression : <b>' + nbFinis + ' / ' + liste.length + '</b> exercices terminés</span>' +
-        (nbFinis > 0 ? ' <button type="button" class="bouton-discret" id="raz-progres">Réinitialiser</button>' : '');
-      var raz = document.getElementById("raz-progres");
-      if (raz) raz.addEventListener("click", function () {
-        try { localStorage.removeItem("piano_tuteur_finis"); } catch (e) {}
-        afficher();
-      });
-    }
+    var fait = function (p) { return finis.indexOf(p.fichier) >= 0; };
+    var nbFinis = liste.filter(fait).length;
+    barre.innerHTML = '<span>Ta progression : <b>' + nbFinis + ' / ' + liste.length + '</b> exercices terminés</span>' +
+      '<span class="jauge"><span style="width:' + Math.round(100 * nbFinis / liste.length) + '%"></span></span>' +
+      (nbFinis > 0 ? '<button type="button" class="bouton-discret" id="raz-progres">Réinitialiser</button>' : '');
+    var raz = document.getElementById("raz-progres");
+    if (raz) raz.addEventListener("click", function () {
+      try { localStorage.removeItem("piano_tuteur_finis"); } catch (e) {}
+      afficher();
+    });
+    // reprise : premier exercice non terminé, dans l'ordre du parcours
+    var reprendre = document.getElementById("cta-reprendre");
+    var suivant = null;
+    ETAPES.forEach(function (e) {
+      if (!e.page || suivant) return;
+      liste.filter(function (p) { return p.interface === e.page; }).forEach(function (p) { if (!suivant && !fait(p)) suivant = p; });
+    });
+    reprendre.hidden = !(nbFinis > 0 && suivant);
+    if (suivant) { reprendre.href = lien(suivant); reprendre.textContent = "Reprendre : " + suivant.consigne.replace(/\..*$/, "") + " →"; }
+
     zone.innerHTML = "";
-    PARCOURS.forEach(function (pc, n) {
-      var exos = liste.filter(function (p) { return p.interface === pc.page; });
-      var div = document.createElement("div"); div.className = "carte";
-      var html = '<span class="etape">Parcours ' + (n + 1) + '</span><h2>' + pc.titre + '</h2><p>' + pc.texte + '</p>' +
-        '<a class="bouton-lecon" href="' + pc.lecon + '">1. Lire la leçon</a>' +
-        '<span class="etape">2. Exercices (' + exos.length + ')</span><ol>';
-      exos.forEach(function (p) {
-        var fait = finis.indexOf(p.fichier) >= 0;
-        html += '<li><a href="' + pc.page + '?question_file=../CognitiveModel/' + p.fichier + '">' + p.consigne + '</a>' +
-          (fait ? ' <span class="fait-badge" title="Exercice terminé">✓</span>' : '') + '</li>';
-      });
-      div.innerHTML = html + '</ol>';
-      zone.appendChild(div);
+    ETAPES.forEach(function (e, n) {
+      var exos = e.page ? liste.filter(function (p) { return p.interface === e.page; }) : [];
+      var nb = exos.filter(fait).length;
+      var li = document.createElement("li");
+      li.className = "etape-carte" + (exos.length && nb === exos.length ? " complete" : "");
+      var html = '<span class="numero">' + n + '</span><div class="contenu">' +
+        '<div class="entete"><h3>' + e.titre + '</h3><span class="duree">' + e.duree + '</span></div>' +
+        '<p>' + e.texte + '</p><p class="saura">À la fin, tu sauras ' + e.saura + '.</p><div class="actions">' +
+        '<a class="bouton-lecon" href="' + e.lecon + '">' + (n === 0 ? "Lire la leçon 0" : "1. Lire la leçon") + '</a>';
+      if (exos.length) {
+        var prochain = exos.filter(function (p) { return !fait(p); })[0] || exos[0];
+        html += '<a class="bouton-exo" href="' + lien(prochain) + '">2. ' + (nb ? "Continuer" : "Faire") + ' les exercices</a>' +
+          '<span class="compte">' + nb + ' / ' + exos.length + ' terminés</span></div>' +
+          '<span class="jauge petite"><span style="width:' + Math.round(100 * nb / exos.length) + '%"></span></span>' +
+          '<details><summary>Voir les ' + exos.length + ' exercices</summary><ol>' +
+          exos.map(function (p) {
+            return '<li><a href="' + lien(p) + '">' + p.consigne + '</a>' + (fait(p) ? ' <span class="fait-badge" title="Exercice terminé">✓</span>' : '') + '</li>';
+          }).join("") + '</ol></details>';
+      } else {
+        html += '<span class="compte">Leçon seule, avec un petit quiz</span></div>';
+      }
+      li.innerHTML = html + '</div>';
+      zone.appendChild(li);
     });
   }
   afficher();

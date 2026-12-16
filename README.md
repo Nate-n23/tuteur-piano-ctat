@@ -1,8 +1,10 @@
 # Tuteur de piano d'église — STI construit avec CTAT (traçage de modèle)
 
-Système tuteur intelligent, utilisable seul, qui enseigne les bases harmoniques du piano en
-trois parcours : construire une gamme majeure, construire l'accord d'un degré, transposer
-une grille par les degrés. Chaque parcours commence par une leçon, puis propose des exercices.
+Système tuteur intelligent, utilisable seul, qui enseigne les bases harmoniques du piano.
+**Public visé : débutants complets**, sans aucune connaissance musicale. Une leçon 0 donne les
+bases (clavier, ton et demi-ton, gamme, degré), puis trois parcours : construire une gamme
+majeure, construire l'accord d'un degré, transposer une grille par les degrés. Chaque parcours
+commence par une leçon (avec questions « Je vérifie » corrigées), puis propose des exercices.
 Le tuteur suit l'élève pas à pas avec un **modèle cognitif à base de règles** (traçage de
 modèle, moteur Nools de CTAT) : il reconnaît chaque bonne étape, diagnostique les erreurs
 typiques, donne des indices gradués et suit la maîtrise de 8 compétences.
@@ -15,13 +17,14 @@ PianoTuteur/
 │   ├── gamme.html            problème « gamme »
 │   ├── accord.html           problème « accord d'un degré »
 │   ├── transposition.html    problème « transposition »
-│   ├── index.html            accueil : 3 parcours (leçon, puis exercices)
+│   ├── index.html            accueil : public visé, parcours en 4 étapes, progression, reprise
+│   ├── lecon_bases.html      leçon 0 pour débutants complets, avec le lexique
 │   ├── lecon_gamme.html, lecon_accords.html, lecon_transposition.html   leçons avec écoute
-│   ├── piano.js / piano.css  clavier, son, affichage de la consigne
+│   ├── piano.js / piano.css  clavier, son, consigne, lexique (infobulles), questions « Je vérifie »
 │   └── problemes.json        liste générée des problèmes
 ├── CognitiveModel/           modules Expert, Apprenant et Tuteur
 │   ├── types.nools           types de faits (StudentValues, Hint, Probleme, Case…)
-│   ├── theorie.nools         connaissances musicales (fonctions)
+│   ├── theorie.nools         connaissances musicales (fonctions) et messages d'orientation
 │   ├── regles.nools          règles correctes, règles « bug », indices
 │   ├── competences_*.nools   compétences suivies (une liste par type de problème)
 │   └── gamme_*.nools, accord_*.nools, transposition_*.nools   les 29 problèmes
@@ -66,6 +69,16 @@ sert pour toutes les tonalités et tous les degrés.
 | BugPasTranspose | accord de la tonalité de départ | même degré, autre gamme |
 | BugTranspositionQualitePerdue | bonne fondamentale, qualité perdue | le degré garde sa qualité |
 
+**Orientation de dernier recours.** Si aucune règle correcte ni aucune erreur typique ne
+correspond, une règle `Bug…Orientation` (salience 2, la plus basse) répond quand même : son
+message est calculé à partir de la saisie de l'élève par les fonctions `orientation…` de
+`theorie.nools` (note illisible, note hors de la gamme avec ses altérations, note de l'accord
+mise dans la mauvaise case, autre degré de la gamme…), sans donner la réponse. `BugTermineTropTot`
+explique pourquoi Done est refusé tant qu'il reste des cases. Toutes les règles « bug » font
+`modify(c, "erreurs", …)` : sinon CTAT ne redonne pas de message à la 2ᵉ erreur sur la même case.
+`node tests/couverture_erreurs.js` essaie toutes les saisies fausses plausibles de tous les
+problèmes (≈ 9 200, quelques minutes) et compte celles qui restent sans message.
+
 ### Module apprenant (competences_gamme / _accord / _transposition.nools)
 8 compétences, chacune liée à une règle correcte. CTAT met à jour la probabilité de maîtrise
 de chaque compétence à chaque tentative (knowledge tracing bayésien) et l'affiche dans la
@@ -76,7 +89,8 @@ s'arrêter quand toutes les compétences sont maîtrisées (pédagogie de maîtr
 - 3 niveaux d'indices par étape : une question qui oriente, la méthode avec les notes
   concrètes, puis la réponse (indice final). Cela applique l'étayage, puis son retrait.
 - Rétroaction immédiate : chaque saisie est jugée juste ou fausse dès qu'elle est validée.
-- Messages d'erreur ciblés produits par les règles « bug ».
+- Messages d'erreur ciblés produits par les règles « bug », et un message d'orientation pour
+  toute autre erreur : une case rouge est toujours expliquée.
 - Progression : gamme, puis accords, puis transposition ; dans chaque parcours, des
   tonalités de plus en plus altérées (Do, Sol, Fa, puis Ré, Si♭, Mi♭).
 
@@ -85,7 +99,9 @@ Composants CTAT (`CTATTextInput`, `CTATComboBox`, `CTATHintButton`, `CTATHintWin
 `CTATSkillWindow`, `CTATDoneButton`) et un clavier de 2 octaves dessiné en JavaScript : un clic
 joue la note ; le mode de saisie optionnel permet aussi de remplir au clavier la case de note
 active. Les notes écrites par l'élève s'allument et le bouton « Écouter ma réponse » fait entendre
-la gamme, l'accord ou la grille. Le clavier ne fait pas partie du traçage : seules les cases sont évaluées.
+la gamme, l'accord ou la grille. « Écouter la bonne réponse » joue la réponse attendue : avant la
+fin de l'exercice, le son seul (les touches ne s'allument pas, pour ne pas souffler les notes) ;
+après la fin, le son et les touches. Le clavier ne fait pas partie du traçage : seules les cases sont évaluées.
 
 ## 3. Lancer le tuteur
 
@@ -166,7 +182,20 @@ Aucune règle n'est à modifier : le modèle expert calcule les réponses de tou
 
 ## 9. Pages de leçon
 
-Les leçons (`lecon_*.html`) sont de simples pages HTML, sans CTAT. `piano.js` met à disposition :
+Les leçons (`lecon_*.html`) sont de simples pages HTML, sans CTAT. Les mots du lexique (liste
+`LEXIQUE` de `piano.js`) reçoivent une définition au survol à leur première apparition ; la
+leçon 0 affiche le lexique complet. Une question « Je vérifie » s'écrit ainsi :
+```html
+<div class="question" data-type="note" data-reponse="Sib" data-ecoute="Fa,Sol,La,Sib">
+  <p class="q">Quel est le degré 4 de la gamme de Fa majeur ?</p>
+  <div class="corrige">Sib, et non La#.</div></div>
+```
+Types : `note`, `notes`, `accord`, `nombre`, `choix` (avec `data-options="a|b|c"`), `mots`.
+`data-aide` donne le message en cas d'erreur pour `choix`, `nombre` et `mots` ; pour les notes et
+les accords, le diagnostic vient de `theorie.nools`. L'élève écrit sa réponse, la fait vérifier
+et peut afficher le corrigé quand il veut ; l'écoute de la réponse apparaît avec le corrigé.
+
+`piano.js` met aussi à disposition :
 - `Piano.jouerNotes(["Do","Ré","Mi"])` : notes l'une après l'autre ;
 - `Piano.jouerNotes(["Do","Mi","Sol"], "accord")` : notes ensemble ;
 - `Piano.jouerGrille(["Do","Lam","Fa","Sol"])` : suite d'accords ;

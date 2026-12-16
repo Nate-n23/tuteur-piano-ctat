@@ -129,6 +129,25 @@ async function capture(page, nom, options = {}) {
   await etape("réponses de la transposition", async () => { await ecrire(page, "acc1", "Sol"); await ecrire(page, "acc2", "Fa"); });
   await capture(page, "09_transposition_erreur");
 
+  // 5. Ajouts pour débutants : leçon 0, « Je vérifie », message d'orientation
+  await page.goto(BASE + "lecon_bases.html"); await pause(page);
+  await capture(page, "11_lecon_bases");
+  await page.goto(BASE + "lecon_gamme.html"); await pause(page);
+  await etape("Je vérifie", async () => {
+    const q = page.locator(".question").nth(2);
+    await q.scrollIntoViewIfNeeded();
+    await q.locator("input").fill("La#"); await q.locator("button", { hasText: "Vérifier" }).click();
+    await page.locator(".question").nth(3).locator("input").fill("Fa#");
+    await page.locator(".question").nth(3).locator("input").press("Enter");
+  });
+  await capture(page, "12_je_verifie");
+  await ouvrirExercice(page, "accord.html", "accord_sol_6.nools");
+  await etape("erreur hors des erreurs typiques", async () => {
+    await ecrire(page, "fond", "Mi"); await ecrire(page, "quinte", "Fa");
+    await attendreMessage(page, "pas dans la gamme");
+  });
+  await capture(page, "13_orientation");
+
     if (erreurs.length) console.error("Erreurs JavaScript dans les pages :\n  " + erreurs.join("\n  "));
     if (erreurs.length || echecsEtapes.length) {
       if (echecsEtapes.length) console.error("Étapes en échec :\n  " + echecsEtapes.join("\n  "));

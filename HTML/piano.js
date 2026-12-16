@@ -29,7 +29,7 @@
 
   // ---------- son ----------
   function frequence(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
-  function jouer(midi, debut, duree) {
+  function jouer(midi, debut, duree, discret) {
     if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
     var t0 = audio.currentTime + (debut || 0), d = duree || 0.9;
     [1, 2, 3].forEach(function (h, i) {
@@ -41,7 +41,7 @@
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
       o.connect(g); g.connect(audio.destination); o.start(t0); o.stop(t0 + d + 0.05);
     });
-    var el = touches[midi];
+    var el = discret ? null : touches[midi];
     if (el) {
       setTimeout(function () { el.classList.add("jouee"); }, (debut || 0) * 1000);
       setTimeout(function () { el.classList.remove("jouee"); }, ((debut || 0) + 0.35) * 1000);
@@ -203,6 +203,28 @@
     }
   }
 
+  // ---------- écouter la bonne réponse ----------
+  // Avant la fin de l'exercice, on n'allume pas les touches : le son seul ne souffle pas
+  // le nom des notes. Une fois l'exercice terminé, les touches s'allument aussi.
+  var termine = false;
+  function ecouterBonneReponse() {
+    if (!T || !P.TYPE) return;
+    var discret = !termine, ms;
+    if (P.TYPE === "gamme") {
+      ms = versMidi(T.gammeMajeure(P.TONIQUE).concat([T.lireNote(P.TONIQUE)]));
+      ms.forEach(function (m, i) { jouer(m, i * 0.42, 0.6, discret); });
+    } else if (P.TYPE === "accord") {
+      ms = versMidi(T.accordDuDegre(P.TONIQUE, parseInt(P.DEGRE, 10)));
+      ms.forEach(function (m, i) { jouer(m, i * 0.3, 0.8, discret); });
+      ms.forEach(function (m) { jouer(m, ms.length * 0.3 + 0.2, 1.4, discret); });
+    } else if (P.TYPE === "transposition") {
+      jouerGrilleInterne(String(P.PROGRESSION).split("-").map(function (d) {
+        return T.nomAccordDuDegre(P.CIBLE, parseInt(d, 10));
+      }), discret);
+    }
+    if (!discret && ms) allumer(ms);
+  }
+
   // ---------- fonctions d'écoute utilisables par les autres pages (pages « Comprendre ») ----------
   //   Piano.jouerNotes(["Do","Ré","Mi"])            joue les notes l'une après l'autre
   //   Piano.jouerNotes(["Do","Mi","Sol"], "accord")  joue les notes ensemble
@@ -223,14 +245,15 @@
       if (mode === "accord") { ms.forEach(function (m) { jouer(m, 0, 1.4); }); }
       else { ms.forEach(function (m, i) { jouer(m, i * 0.42, 0.6); }); }
     },
-    jouerGrille: function (accords) {
-      if (!T) return;
-      accords.forEach(function (nom, i) {
-        var a = T.lireAccord(nom);
-        if (a) versMidi(triade(a)).forEach(function (m) { jouer(m - (m >= 72 ? 12 : 0), i * 1.1, 1.0); });
-      });
-    }
+    jouerGrille: function (accords) { jouerGrilleInterne(accords, false); }
   };
+  function jouerGrilleInterne(accords, discret) {
+    if (!T) return;
+    accords.forEach(function (nom, i) {
+      var a = T.lireAccord(nom);
+      if (a) versMidi(triade(a)).forEach(function (m) { jouer(m - (m >= 72 ? 12 : 0), i * 1.1, 1.0, discret); });
+    });
+  }
 
   // ---------- consigne ----------
   function afficherProbleme() {
@@ -249,6 +272,181 @@
         if (l) l.textContent = "Accord " + (i + 1) + " · degré " + d;
       });
     }
+  }
+
+  // ---------- lexique : définitions affichées au survol (ou au toucher) des mots techniques ----------
+  // Un seul endroit pour les définitions : les infobulles des leçons et des consignes,
+  // et le tableau « Les mots à retenir » de la leçon 0 (élément #lexique-liste).
+  var LEXIQUE = [
+    {mot: "note", motif: "notes?", def: "Un son d'une hauteur précise. Il y en a 7 : Do, Ré, Mi, Fa, Sol, La, Si, qui se répètent du grave à l'aigu."},
+    {mot: "octave", motif: "octaves?", def: "La distance entre une note et la même note plus aiguë : 12 touches (7 blanches et 5 noires)."},
+    {mot: "demi-ton", motif: "demi-tons?", def: "La plus petite distance sur le clavier : d'une touche à sa voisine immédiate, noire ou blanche."},
+    {mot: "ton", motif: "tons?", def: "Deux demi-tons : on saute une touche (noire ou blanche)."},
+    {mot: "dièse (#)", motif: "dièses?", def: "Monte une note d'un demi-ton. Fa# est la touche juste à droite de Fa."},
+    {mot: "bémol (b)", motif: "bémols?", def: "Descend une note d'un demi-ton. Sib est la touche juste à gauche de Si."},
+    {mot: "altération", motif: "altérations?", def: "Un dièse ou un bémol ajouté à une note."},
+    {mot: "gamme", motif: "gammes?", def: "Une suite de notes jouées en montant, d'une note de départ jusqu'à la même note une octave plus haut, avec des écarts fixés par une formule."},
+    {mot: "gamme majeure", motif: "gammes? majeures?", def: "La gamme de formule T-T-½-T-T-T-½. C'est la plus utilisée et la base de tout ce tuteur."},
+    {mot: "tonique", motif: "toniques?", def: "La première note d'une gamme (degré 1). Elle donne son nom à la gamme : Sol est la tonique de Sol majeur."},
+    {mot: "tonalité", motif: "tonalités?", def: "La gamme dans laquelle on joue un morceau. « En Sol majeur » : avec les notes de la gamme de Sol majeur."},
+    {mot: "degré", motif: "degrés?", def: "Le numéro d'une note dans sa gamme, de 1 (la tonique) à 7. On l'écrit aussi en chiffres romains : I, II… VII."},
+    {mot: "chiffres romains", motif: "chiffres romains", def: "I à VII désignent les degrés 1 à 7. En minuscules (ii, vi) : l'accord est mineur ; avec ° (vii°) : il est diminué."},
+    {mot: "accord", motif: "accords?", def: "Plusieurs notes jouées ensemble. Ici, 3 notes : la fondamentale, la tierce et la quinte."},
+    {mot: "fondamentale", motif: "fondamentales?", def: "La note de base d'un accord. Elle lui donne son nom : la fondamentale de Lam est La."},
+    {mot: "tierce", motif: "tierces?", def: "La 3e note en comptant dans la gamme à partir de la fondamentale (on saute une note)."},
+    {mot: "quinte", motif: "quintes?", def: "La 5e note en comptant dans la gamme à partir de la fondamentale."},
+    {mot: "qualité", motif: "qualités?", def: "Le type d'un accord : majeur, mineur ou diminué. Elle s'entend : clair, sombre ou tendu."},
+    {mot: "majeur", motif: "majeurs?", def: "Accord dont la tierce est à 4 demi-tons de la fondamentale : il sonne clair. Gamme majeure : voir « gamme majeure »."},
+    {mot: "mineur", motif: "mineurs?", def: "Accord dont la tierce est à 3 demi-tons de la fondamentale : il sonne plus sombre. On ajoute « m » à son nom (Lam)."},
+    {mot: "diminué", motif: "diminués?", def: "Accord mineur dont la quinte est raccourcie d'un demi-ton : il sonne tendu. On ajoute « dim » à son nom (Si dim)."},
+    {mot: "transposer", motif: "transpos(?:er|ition)", def: "Rejouer la même musique dans une autre tonalité, plus haut ou plus bas."},
+    {mot: "grille", motif: "grilles?", def: "La suite des accords d'un morceau, par exemple 1 – 6 – 4 – 5."},
+    {mot: "enharmonie", motif: "enharmoni(?:e|ques?)", def: "Deux noms pour la même touche, comme Fa# et Solb."}
+  ];
+  var LETTRE = "A-Za-zÀ-ÖØ-öø-ÿ";
+  function annoter(elements) {
+    if (!elements || !elements.length) return;
+    var deja = annoter.deja || (annoter.deja = {});
+    // les expressions longues d'abord (« gamme majeure » avant « gamme »)
+    var entrees = LEXIQUE.slice().sort(function (a, b) { return b.motif.length - a.motif.length; });
+    Array.prototype.forEach.call(elements, function (el) {
+      if (el.closest && el.closest(".question, button, a, .terme, h1, h2, summary")) return;
+      entrees.forEach(function (e) {
+        if (deja[e.mot]) return;
+        var re = new RegExp("(^|[^" + LETTRE + "-])(" + e.motif + ")(?![" + LETTRE + "-])", "i");
+        var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null, false), n;
+        while ((n = w.nextNode())) {
+          if (n.parentNode.closest(".terme, button, a")) continue;
+          var m = re.exec(n.nodeValue);
+          if (!m) continue;
+          var debut = m.index + m[1].length;
+          var suite = n.splitText(debut);
+          suite.splitText(m[2].length);
+          var span = document.createElement("span");
+          span.className = "terme"; span.tabIndex = 0;
+          span.setAttribute("data-def", e.def);
+          span.setAttribute("aria-label", m[2] + " : " + e.def);
+          suite.parentNode.replaceChild(span, suite);
+          span.textContent = m[2];
+          deja[e.mot] = true;
+          break;
+        }
+      });
+    });
+  }
+  function afficherLexique() {
+    var zone = document.getElementById("lexique-liste");
+    if (!zone) return;
+    zone.innerHTML = "<dl>" + LEXIQUE.map(function (e) {
+      return "<dt>" + e.mot + "</dt><dd>" + e.def + "</dd>";
+    }).join("") + "</dl>";
+  }
+
+  // ---------- « Je vérifie » : l'élève écrit sa réponse avant de voir le corrigé ----------
+  //   <div class="question" data-type="note|notes|accord|nombre|choix|mots" data-reponse="Sib"
+  //        data-options="a|b|c" (choix) data-ecoute="Fa,Sol,La,Sib" data-ecoute-mode="accord|grille">
+  //     <p class="q">Question ?</p><div class="corrige">Explication</div></div>
+  function juger(type, saisie, rep) {
+    var s = String(saisie || "").trim();
+    if (!s) return {ok: false, msg: "Écris ta réponse dans la case, puis clique sur « Vérifier »."};
+    if (type === "nombre") {
+      var x = /-?\d+/.exec(s);
+      if (!x) return {ok: false, msg: "Réponds par un nombre."};
+      return {ok: parseInt(x[0], 10) === parseInt(rep, 10), msg: "Ce n'est pas ce nombre. Relis la partie de la leçon juste au-dessus."};
+    }
+    if (type === "choix" || type === "mots" || !T) {
+      var norm = function (t) { return (T ? T.sansAccents(t) : t.toLowerCase()).replace(/\s+/g, " ").trim(); };
+      var ok = rep.split("|").some(function (r) { return norm(r) === norm(s); });
+      return {ok: ok, msg: "Ce n'est pas la bonne réponse. Relis la partie de la leçon juste au-dessus."};
+    }
+    if (type === "note") {
+      if (T.memeNote(s, rep)) return {ok: true};
+      if (T.lireNote(s) === null) return {ok: false, msg: T.messageNoteIllisible(s)};
+      if (T.enharmonieFausse(s, rep)) return {ok: false, msg: "C'est la bonne touche, mais pas le bon nom : une touche noire a deux noms (par exemple La# et Sib). Relis la question, et dans une gamme, la règle des lettres."};
+      if (T.alterationFausse(s, rep)) return {ok: false, msg: "La lettre est bonne, mais vérifie le dièse ou le bémol."};
+      return {ok: false, msg: "Ce n'est pas cette note. Compte sur le clavier ou relis l'exemple au-dessus."};
+    }
+    if (type === "notes") {
+      var lues = s.split(/[\s,;–—\-]+/).filter(Boolean).map(T.lireNote);
+      var att = rep.split(/[\s,;–—\-]+/).filter(Boolean).map(T.lireNote);
+      if (lues.some(function (n) { return n === null; })) return {ok: false, msg: "Écris des noms de notes séparés par des espaces, par exemple : Do Mi Sol."};
+      if (lues.length !== att.length) return {ok: false, msg: "Il faut " + att.length + " notes."};
+      var cle = function (n) { return n.l + ":" + n.a; }, hau = function (n) { return T.hauteur(n); };
+      var a1 = lues.map(cle).sort().join(), a2 = att.map(cle).sort().join();
+      if (a1 === a2) return {ok: true};
+      if (lues.map(hau).sort().join() === att.map(hau).sort().join()) return {ok: false, msg: "Ce sont les bonnes touches, mais une note n'a pas le bon nom (dièse ou bémol ?)."};
+      return {ok: false, msg: "Au moins une note ne va pas. Reprends la méthode : on part de la fondamentale et on saute une note de la gamme à chaque fois."};
+    }
+    if (type === "accord") {
+      if (T.memeAccord(s, rep)) return {ok: true};
+      var e = T.lireAccord(s), b = T.lireAccord(rep);
+      if (e === null) return {ok: false, msg: T.messageAccordIllisible(s)};
+      if (e.fond.l === b.fond.l && e.fond.a === b.fond.a) return {ok: false, msg: "La fondamentale est bonne : vérifie la qualité (rien pour majeur, « m » pour mineur, « dim » pour diminué)."};
+      return {ok: false, msg: "Ce n'est pas cet accord. Cherche d'abord sa fondamentale."};
+    }
+    return {ok: s === rep, msg: "Ce n'est pas la bonne réponse."};
+  }
+  function initQuestions() {
+    Array.prototype.forEach.call(document.querySelectorAll(".question"), function (q, idx) {
+      var type = q.getAttribute("data-type") || "mots", rep = q.getAttribute("data-reponse") || "";
+      var corrige = q.querySelector(".corrige");
+      if (corrige) corrige.hidden = true;
+      var zone = document.createElement("div"); zone.className = "zone-reponse";
+      var champ = null, choisi = null;
+      if (type === "choix") {
+        var groupe = document.createElement("div"); groupe.className = "choix"; groupe.setAttribute("role", "radiogroup");
+        (q.getAttribute("data-options") || "").split("|").forEach(function (o) {
+          var bt = document.createElement("button"); bt.type = "button"; bt.textContent = o; bt.setAttribute("role", "radio");
+          bt.setAttribute("aria-checked", "false");
+          bt.addEventListener("click", function () {
+            Array.prototype.forEach.call(groupe.children, function (c) { c.setAttribute("aria-checked", "false"); });
+            bt.setAttribute("aria-checked", "true"); choisi = o; verifier();
+          });
+          groupe.appendChild(bt);
+        });
+        zone.appendChild(groupe);
+      } else {
+        champ = document.createElement("input");
+        champ.type = "text"; champ.className = "champ-reponse"; champ.autocomplete = "off";
+        champ.id = "q" + idx; champ.setAttribute("aria-label", "Ta réponse");
+        champ.placeholder = {note: "ex. Fa# ou Sib", notes: "ex. Do Mi Sol", accord: "ex. Lam ou Sol", nombre: "un nombre"}[type] || "ta réponse";
+        champ.addEventListener("keydown", function (ev) { if (ev.key === "Enter") verifier(); });
+        zone.appendChild(champ);
+        var bv = document.createElement("button"); bv.type = "button"; bv.className = "bouton-petit"; bv.textContent = "Vérifier";
+        bv.addEventListener("click", verifier); zone.appendChild(bv);
+      }
+      var voir = document.createElement("button"); voir.type = "button"; voir.className = "bouton-lien"; voir.textContent = "Voir le corrigé";
+      zone.appendChild(voir);
+      var ecoute = null;
+      if (q.getAttribute("data-ecoute")) {
+        ecoute = document.createElement("button"); ecoute.type = "button"; ecoute.className = "bouton-petit"; ecoute.hidden = true;
+        ecoute.textContent = "▶ Écouter la réponse";
+        ecoute.addEventListener("click", function () {
+          var notes = q.getAttribute("data-ecoute").split(","), mode = q.getAttribute("data-ecoute-mode");
+          if (mode === "grille") window.Piano.jouerGrille(notes); else window.Piano.jouerNotes(notes, mode);
+        });
+        zone.appendChild(ecoute);
+      }
+      var retour = document.createElement("div"); retour.className = "retour"; retour.setAttribute("aria-live", "polite");
+      q.insertBefore(zone, corrige || null);
+      q.insertBefore(retour, corrige || null);
+      var essais = 0;
+      function montrerCorrige() {
+        if (corrige) corrige.hidden = false;
+        if (ecoute) ecoute.hidden = false;
+        voir.hidden = true;
+      }
+      voir.addEventListener("click", montrerCorrige);
+      function verifier() {
+        var r = juger(type, champ ? champ.value : choisi, rep);
+        // aide propre à la question, pour les réponses sans diagnostic précis (choix, nombre, mots)
+        if (!r.ok && q.getAttribute("data-aide") && /^(choix|nombre|mots)$/.test(type) && String(champ ? champ.value : choisi || "").trim()) r.msg = q.getAttribute("data-aide");
+        essais++;
+        q.classList.toggle("juste", r.ok); q.classList.toggle("faux", !r.ok);
+        retour.textContent = r.ok ? "✔ Juste !" : "✘ Pas encore. " + r.msg + (essais >= 2 ? " Tu peux aussi regarder le corrigé." : "");
+        if (r.ok) montrerCorrige();
+      }
+    });
   }
 
   // ---------- navigation entre exercices ----------
@@ -312,6 +510,7 @@
     } catch (e) {}
   }
   function exerciceTermine() {
+    termine = true;
     enregistrerFini();
     var s = document.getElementById("nav-suivant");
     if (s) s.classList.add("pret");
@@ -345,6 +544,11 @@
     initialiserSaisieClavier();
     var b = document.getElementById("ecouter");
     if (b) b.addEventListener("click", ecouter);
+    var bm = document.getElementById("ecouter-modele");
+    if (bm) bm.addEventListener("click", ecouterBonneReponse);
+    initQuestions();
+    afficherLexique();
+    annoter(document.querySelectorAll(".chapeau, .lecon section > p, .lecon section > ul > li, .lecon section > ol > li, .consigne .aide"));
     document.addEventListener("input", rafraichir, true);
     document.addEventListener("change", rafraichir, true);
     document.addEventListener("focusout", rafraichir, true);
@@ -359,7 +563,10 @@
       T = new Function(src + "\nreturn {" + noms.join(",") + "};")();
     });
     var pProbleme = q ? charger(q).then(function (src) { P = lireGlobals(src); }) : Promise.resolve();
-    Promise.all([pTheorie, pProbleme]).then(function () { afficherProbleme(); rafraichir(); })
+    Promise.all([pTheorie, pProbleme]).then(function () {
+      afficherProbleme(); rafraichir();
+      annoter(document.querySelectorAll("#consigne-texte"));
+    })
       .catch(function (e) { console.warn("piano.js : consigne non chargée", e); });
   });
 })();

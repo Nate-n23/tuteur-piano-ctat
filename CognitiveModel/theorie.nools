@@ -152,3 +152,99 @@ function alterationFausse(texteEleve, texteAttendu) {
     var a = lireNote(texteEleve), b = lireNote(texteAttendu);
     return a !== null && b !== null && a.l === b.l && a.a !== b.a;
 }
+
+// =====================================================================
+//  Messages d'orientation : quand aucune erreur typique ne correspond,
+//  ces fonctions disent à l'élève ce qui cloche dans SA saisie, sans
+//  donner la réponse. Utilisées par les règles Bug…Orientation et par
+//  les questions « Je vérifie » des leçons (piano.js).
+// =====================================================================
+function listeTexte(t) {
+    if (t.length <= 1) { return t.join(""); }
+    return t.slice(0, t.length - 1).join(", ") + " et " + t[t.length - 1];
+}
+// Notes altérées d'une gamme majeure, en texte : "une altération : Fa#"
+function alterationsTexte(tonique) {
+    var alt = gammeMajeure(tonique).filter(function (n) { return n.a !== 0; }).map(nomNote);
+    if (alt.length === 0) { return "aucune altération (que des touches blanches)"; }
+    return (alt.length === 1 ? "une altération : " : alt.length + " altérations : ") + listeTexte(alt);
+}
+// Degré (1..7) d'une note dans une gamme majeure, 0 si elle n'y est pas (orthographe exacte)
+function degreDansGamme(tonique, n) {
+    var g = gammeMajeure(tonique);
+    for (var i = 0; i < 7; i++) { if (g[i].l === n.l && g[i].a === n.a) { return i + 1; } }
+    return 0;
+}
+function messageNoteIllisible(texte) {
+    return "Je ne reconnais pas « " + texte + " » comme une note. Écris une des 7 notes (Do, Ré, Mi, Fa, Sol, La, Si), "
+        + "suivie si besoin de # (dièse) ou b (bémol) : par exemple Fa# ou Sib.";
+}
+function messageAccordIllisible(texte) {
+    return "Je ne reconnais pas « " + texte + " » comme un nom d'accord. Un nom d'accord, c'est la fondamentale, puis « m » "
+        + "si l'accord est mineur ou « dim » s'il est diminué (rien s'il est majeur). Exemples : Ré, Mim, Si dim.";
+}
+// Une note fausse dans une gamme (case du degré k)
+function orientationGamme(tonique, k, texte) {
+    var n = lireNote(texte);
+    if (n === null) { return messageNoteIllisible(texte); }
+    var b = noteDuDegre(tonique, k);
+    if (n.l !== b.l) {
+        return "Dans une gamme, chaque degré prend la lettre suivante, sans en sauter ni en répéter. Pars de la tonique, "
+            + tonique + ", qui est le degré 1, et avance d'une lettre par degré jusqu'au degré " + k
+            + ". Choisis ensuite le dièse ou le bémol avec la formule T-T-½-T-T-T-½.";
+    }
+    return "La lettre est bonne, mais pas l'altération. Compte les demi-tons depuis le degré " + (k - 1)
+        + " : la formule T-T-½-T-T-T-½ te dit s'il faut un ton ou un demi-ton.";
+}
+// Une note fausse dans un accord : rang 0 = fondamentale, 1 = tierce, 2 = quinte
+function orientationNoteAccord(tonique, degre, rang, texte) {
+    var n = lireNote(texte);
+    if (n === null) { return messageNoteIllisible(texte); }
+    var noms = ["la fondamentale", "la tierce", "la quinte"];
+    var a = accordDuDegre(tonique, degre), b = a[rang];
+    for (var i = 0; i < 3; i++) {
+        if (i !== rang && a[i].l === n.l && a[i].a === n.a) {
+            return "« " + nomNote(n) + " » fait bien partie de l'accord, mais ce n'est pas " + noms[rang]
+                + " : vérifie que chaque note est dans la bonne case. En comptant les notes de la gamme à partir de la fondamentale : fondamentale = note 1, tierce = note 3, quinte = note 5.";
+        }
+    }
+    if (hauteur(n) === hauteur(b)) {
+        return "C'est la bonne touche, mais pas le bon nom. Dans la gamme de " + tonique + " majeur, cette note s'écrit avec la lettre "
+            + lettres()[b.l] + ".";
+    }
+    var d = degreDansGamme(tonique, n);
+    if (d === 0) {
+        return "« " + nomNote(n) + " » n'est pas dans la gamme de " + tonique + " majeur, qui a " + alterationsTexte(tonique)
+            + ". Les notes d'un accord se prennent toujours dans la gamme.";
+    }
+    if (rang === 0) {
+        return "« " + nomNote(n) + " » est dans la gamme de " + tonique + " majeur, mais c'est le degré " + d + ", pas le degré " + degre
+            + ". Compte à partir de la tonique, " + tonique + ", qui est le degré 1.";
+    }
+    return "« " + nomNote(n) + " » est dans la gamme, mais ce n'est pas " + noms[rang] + ". Pars de la fondamentale (note 1) et compte "
+        + (rang === 1 ? "jusqu'à la note 3 : tu sautes une note de la gamme." : "jusqu'à la note 5 : tu sautes une note après la tierce.");
+}
+// Un nom d'accord faux pour le degré d dans la tonalité ton (case Nom ou case de transposition)
+function orientationNomAccord(ton, d, texte, transposition) {
+    var e = lireAccord(texte);
+    if (e === null) { return messageAccordIllisible(texte); }
+    var a = accordDuDegre(ton, d), f = a[0];
+    if (e.fond.l === f.l && e.fond.a === f.a) {
+        return "La fondamentale est bonne. Vérifie la qualité : le degré " + d + " d'une gamme majeure donne un accord "
+            + qualiteDuDegre(ton, d) + ".";
+    }
+    if (hauteur(e.fond) === hauteur(f)) {
+        return "C'est la bonne touche, mais pas le bon nom : dans la gamme de " + ton + " majeur, cette note s'écrit avec la lettre "
+            + lettres()[f.l] + ".";
+    }
+    if (!transposition && ((e.fond.l === a[1].l && e.fond.a === a[1].a) || (e.fond.l === a[2].l && e.fond.a === a[2].a))) {
+        return "Le nom d'un accord commence par sa fondamentale (la note 1), pas par sa tierce ou sa quinte.";
+    }
+    var j = degreDansGamme(ton, e.fond);
+    var but = transposition ? ("Cet accord est sur le degré " + d + " : compte " + d + " notes dans la gamme de " + ton + ", en partant de " + ton + " (degré 1).")
+                            : ("Le nom commence par la fondamentale : la note du degré " + d + ", celle de ta case Fondamentale.");
+    if (j === 0) {
+        return "« " + nomNote(e.fond) + " » n'est pas dans la gamme de " + ton + " majeur, qui a " + alterationsTexte(ton) + ". " + but;
+    }
+    return "« " + nomNote(e.fond) + " » est dans la gamme de " + ton + " majeur, mais c'est le degré " + j + ", pas le degré " + d + ". " + but;
+}

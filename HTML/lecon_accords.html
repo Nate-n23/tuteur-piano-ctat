@@ -9,7 +9,7 @@
 </head>
 <body>
 <div id="container" class="lecon">
-  <nav class="nav"><a class="lien" href="index.html">← Accueil</a><a class="lien suivant" href="accord.html?question_file=../CognitiveModel/accord_do_1.nools">Commencer les exercices →</a></nav>
+  <nav class="nav"><a class="lien" href="index.html">← Accueil</a><a class="lien" href="lecon_bases.html#lexique">Lexique</a><a class="lien suivant" href="accord.html?question_file=../CognitiveModel/accord_do_1.nools">Commencer les exercices →</a></nav>
   <h1>Leçon 2 · Les accords des degrés</h1>
   <p class="chapeau">Comment construire l'accord de n'importe quel degré d'une gamme, et savoir s'il est majeur, mineur ou diminué. Il faut connaître la gamme majeure (leçon 1).</p>
   <div class="clavier-fixe"><div class="panneau"><div id="clavier" class="clavier"></div></div></div>
@@ -17,6 +17,8 @@
     <h2>Qu'est-ce qu'un accord ?</h2>
     <p>Un accord, c'est <b>3 notes jouées ensemble</b>. Pour le construire sur un degré de la gamme, on prend ce degré (la <b>fondamentale</b>), on <b>saute une note</b> (on obtient la <b>tierce</b>), puis on <b>saute encore une note</b> (la <b>quinte</b>).</p>
     <p class="regle">Accord = notes <b>1 – 3 – 5</b> à partir de la fondamentale, <b>en restant dans la gamme</b>.</p>
+    <p>D'où les noms : la <b>tierce</b> est la 3<sup>e</sup> note et la <b>quinte</b> la 5<sup>e</sup>, en comptant les notes de la gamme à partir de la fondamentale (qui compte pour 1). La fondamentale donne son nom à l'accord : l'accord construit sur La s'appelle « La quelque chose » (La majeur, La mineur…).</p>
+    <p>Pourquoi des accords ? Pour <b>accompagner</b> : la main gauche ou les deux mains jouent des accords pendant que l'on chante la mélodie.</p>
   </section>
   <section>
     <h2>Exemple : l'accord du degré 1 en Do</h2>
@@ -43,11 +45,31 @@
     <p>Beaucoup de partitions utilisent des lettres : Do = C, Ré = D, Mi = E, Fa = F, Sol = G, La = A, Si = B. « Lam » s'écrit donc aussi <b>Am</b>, et « Si dim » <b>Bdim</b>. Le tuteur accepte les deux écritures.</p>
   </section>
   <section>
+    <h2>Les chiffres romains des consignes</h2>
+    <p>Les consignes des exercices écrivent le degré en chiffres romains, avec un code :</p>
+    <table><tr><th>Degré</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr><tr><td>Écriture</td><td>I</td><td>ii</td><td>iii</td><td>IV</td><td>V</td><td>vi</td><td>vii°</td></tr></table>
+    <p><b>Majuscule</b> : accord majeur. <b>Minuscule</b> : accord mineur. <b>Petit rond °</b> : accord diminué. La consigne te donne donc déjà un indice sur la qualité.</p>
+  </section>
+  <section>
+    <h2>La méthode, case par case</h2>
+    <p>Dans les exercices, tu remplis 5 cases. Exemple : l'accord du degré 2 en Sol majeur (gamme de Sol : Sol, La, Si, Do, Ré, Mi, Fa#).</p>
+    <ol>
+      <li><b>Fondamentale</b> : compte les degrés à partir de la tonique. Degré 2 de Sol = <b>La</b>.</li>
+      <li><b>Tierce</b> : saute une note de la gamme. La – (Si) – <b>Do</b>.</li>
+      <li><b>Quinte</b> : saute encore une note. Do – (Ré) – <b>Mi</b>.</li>
+      <li><b>Qualité</b> : compte les demi-tons de la fondamentale à la tierce. La → Do : 3 demi-tons, donc <b>mineur</b>. Ou retiens le tableau ci-dessus : le degré 2 est toujours mineur.</li>
+      <li><b>Nom</b> : fondamentale + qualité. <b>Lam</b> (ou Am).</li>
+    </ol>
+    <div class="ecoute"><button type="button" onclick="Piano.jouerNotes(['La','Do','Mi'])">▶ La – Do – Mi</button><button type="button" onclick="Piano.jouerNotes(['La','Do','Mi'],'accord')">▶ Lam ensemble</button></div>
+  </section>
+  <section>
     <h2>Je vérifie</h2>
-    <details class="quiz"><summary>Quelles sont les notes de l'accord du degré 4 en Do ?</summary><p>Fa – La – Do (Fa majeur).</p></details>
-    <details class="quiz"><summary>Le degré 2 d'une gamme majeure donne-t-il un accord majeur ou mineur ?</summary><p>Mineur (en Do : Rém).</p></details>
-    <details class="quiz"><summary>Combien de demi-tons entre la fondamentale et la tierce d'un accord mineur ?</summary><p>3 demi-tons.</p></details>
-    <details class="quiz"><summary>Quel est l'accord du degré 6 en Sol majeur ?</summary><p>Mim : Mi – Sol – Si.</p></details>
+    <p>Écris ta réponse, puis clique sur « Vérifier ». Tu peux voir le corrigé quand tu veux.</p>
+    <div class="question" data-type="notes" data-reponse="Fa La Do" data-ecoute="Fa,La,Do" data-ecoute-mode="accord"><p class="q">Quelles sont les 3 notes de l'accord du degré 4 en Do majeur ?</p><div class="corrige">Fa – La – Do : l'accord de Fa majeur.</div></div>
+    <div class="question" data-type="choix" data-options="majeur|mineur|diminué" data-reponse="mineur" data-aide="Regarde le tableau « La règle à retenir » : ligne Qualité, colonne 2." data-ecoute="Ré,Fa,La" data-ecoute-mode="accord"><p class="q">Le degré 2 d'une gamme majeure donne un accord…</p><div class="corrige">Mineur (en Do : Rém = Ré – Fa – La).</div></div>
+    <div class="question" data-type="nombre" data-reponse="3" data-aide="Regarde le tableau « Majeur, mineur, diminué », colonne « Jusqu'à la tierce »."><p class="q">Combien de demi-tons entre la fondamentale et la tierce d'un accord mineur ?</p><div class="corrige">3 demi-tons (4 pour un accord majeur).</div></div>
+    <div class="question" data-type="accord" data-reponse="Mim" data-ecoute="Mi,Sol,Si" data-ecoute-mode="accord"><p class="q">Quel est le nom de l'accord du degré 6 en Sol majeur ?</p><div class="corrige">Mim (Em) : Mi – Sol – Si.</div></div>
+    <div class="question" data-type="choix" data-options="majeur|mineur|diminué" data-reponse="diminué" data-aide="Relis « Les chiffres romains des consignes » : que veut dire le petit rond ° ?"><p class="q">Que veut dire « vii° » dans une consigne ?</p><div class="corrige">Degré 7, accord diminué.</div></div>
   </section>
   <a class="cta" href="accord.html?question_file=../CognitiveModel/accord_do_1.nools">Commencer les exercices →</a>
 </div>

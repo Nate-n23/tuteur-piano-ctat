@@ -15,7 +15,7 @@
 </head>
 <body>
 <div id="container">
-  <nav class="nav"><a class="lien" href="index.html">← Accueil</a><a class="lien" id="nav-lecon" href="index.html">📖 Revoir la leçon</a><span class="progression" id="nav-progression"></span><a class="lien suivant" id="nav-suivant" href="index.html">Exercice suivant →</a></nav>
+  <nav class="nav"><a class="lien" href="index.html">← Accueil</a><a class="lien" id="nav-lecon" href="index.html">📖 Revoir la leçon</a><a class="lien" href="lecon_bases.html#lexique">Lexique</a><span class="progression" id="nav-progression"></span><a class="lien suivant" id="nav-suivant" href="index.html">Exercice suivant →</a></nav>
   <header class="titre"><h1>Construire une gamme majeure</h1></header>
   <div class="consigne"><span id="consigne-texte">Chargement du problème…</span><span class="aide">Écris une note par case, avec dièse (#) ou bémol (b) si besoin. Formule : T-T-½-T-T-T-½.</span></div>
   <div class="ligne">
@@ -32,10 +32,11 @@
       <div class="panneau">
         <h2>Clavier</h2>
         <div id="clavier" class="clavier"></div>
-        <div class="legende">Clique sur une touche pour l'entendre. Active la saisie clavier pour remplir une case. Dans le clavier, utilise ← et → pour naviguer entre les touches.</div>
+        <div class="legende">Clique sur une touche pour l'entendre. Compare « Écouter ma réponse » et « Écouter la bonne réponse » : une note fausse s'entend. Active la saisie clavier pour remplir une case. Dans le clavier, utilise ← et → pour naviguer entre les touches.</div>
         <div class="boutons">
           <button id="saisie-clavier" class="bouton" type="button" aria-pressed="false">Saisie clavier : désactivée</button>
           <button id="ecouter" class="bouton" type="button">▶ Écouter ma réponse</button>
+          <button id="ecouter-modele" class="bouton" type="button" title="Avant la fin de l'exercice, seul le son est joué : les touches ne s'allument pas.">🔊 Écouter la bonne réponse</button>
           <div id="hint" class="CTATHintButton"></div>
           <div id="done" class="CTATDoneButton" tabindex="99"></div>
         </div>
