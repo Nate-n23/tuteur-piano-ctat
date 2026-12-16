@@ -449,6 +449,37 @@
     });
   }
 
+  // ---------- bouton Hint : un nouveau clic montre l'indice suivant ----------
+  // CTAT envoie une nouvelle demande d'indice à chaque clic sur Hint et réaffiche le 1er indice ;
+  // pour voir les suivants, il faut cliquer sur « Next » dans la fenêtre des indices. Tant que
+  // l'élève n'a rien fait d'autre depuis sa demande, un nouveau clic sur Hint avance donc d'un
+  // indice (ou reste sur le dernier). Après une saisie ou Done, Hint redemande des indices à CTAT.
+  var indicesEnCours = false;
+  function initIndices() {
+    if (!document.querySelector(".CTATHintButton")) return;
+    document.addEventListener("click", function (ev) {
+      var t = ev.target;
+      if (!t || !t.closest) return;
+      if (t.closest(".CTATHintButton")) {
+        var w = document.querySelector(".CTATHintWindow");
+        var suivant = w && w.classList.contains("CTATHintWindow--hint") && w.querySelector(".CTATHintWindow--next");
+        if (indicesEnCours && suivant) {
+          ev.stopImmediatePropagation(); ev.preventDefault();
+          if (!suivant.disabled) suivant.click();
+          return;
+        }
+        indicesEnCours = true;
+      } else if (t.closest(".CTATDoneButton")) {
+        indicesEnCours = false;
+      }
+    }, true);
+    var autreAction = function (ev) {
+      if (ev.target && ev.target.closest && ev.target.closest(".CTATTextInput, .CTATComboBox")) indicesEnCours = false;
+    };
+    document.addEventListener("change", autreAction, true);
+    document.addEventListener("keydown", function (ev) { if (ev.key === "Enter") autreAction(ev); }, true);
+  }
+
   // ---------- navigation entre exercices ----------
   var LECONS = {"gamme.html": "lecon_gamme.html", "accord.html": "lecon_accords.html", "transposition.html": "lecon_transposition.html"};
   function navigation(q) {
@@ -547,6 +578,7 @@
     var bm = document.getElementById("ecouter-modele");
     if (bm) bm.addEventListener("click", ecouterBonneReponse);
     initQuestions();
+    initIndices();
     afficherLexique();
     annoter(document.querySelectorAll(".chapeau, .lecon section > p, .lecon section > ul > li, .lecon section > ol > li, .consigne .aide"));
     document.addEventListener("input", rafraichir, true);

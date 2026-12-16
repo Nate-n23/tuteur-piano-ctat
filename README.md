@@ -88,6 +88,8 @@ s'arrêter quand toutes les compétences sont maîtrisées (pédagogie de maîtr
 ### Module tuteur (dans chaque règle de regles.nools)
 - 3 niveaux d'indices par étape : une question qui oriente, la méthode avec les notes
   concrètes, puis la réponse (indice final). Cela applique l'étayage, puis son retrait.
+  CTAT réaffiche le 1er indice à chaque clic sur Hint (les suivants sont derrière « Next ») :
+  `piano.js` fait avancer d'un indice à chaque nouveau clic, tant que l'élève n'a rien saisi.
 - Rétroaction immédiate : chaque saisie est jugée juste ou fausse dès qu'elle est validée.
 - Messages d'erreur ciblés produits par les règles « bug », et un message d'orientation pour
   toute autre erreur : une case rouge est toujours expliquée.

@@ -125,6 +125,24 @@ async function attendreMessage(page, texte) {
     }
     assert.strictEqual(await page.locator("#ecouter-modele").count(), 1, "le bouton « Écouter la bonne réponse » est présent");
 
+    // Bouton Hint : chaque nouveau clic montre l'indice suivant, jusqu'au dernier
+    await page.goto(base + "/HTML/transposition.html?question_file=../CognitiveModel/transposition_do_re.nools");
+    await page.locator("#acc1 input").waitFor();
+    await page.locator("#hint").click();
+    await attendreMessage(page, "Sur quel degré");
+    await page.locator("#hint").click();
+    await attendreMessage(page, "Cherche le degré 1");
+    await page.locator("#hint").click();
+    await attendreMessage(page, "Écris Ré");
+    await page.locator("#hint").click();
+    await attendre(500);
+    assert.match(await page.locator("#HintWindow").innerText(), /Écris Ré/, "le dernier indice reste affiché");
+    await page.locator("#acc1 input").fill("Mi");
+    await page.locator("#acc1 input").press("Enter");
+    await attendreMessage(page, "degré 2, pas le degré 1");
+    await page.locator("#hint").click();
+    await attendreMessage(page, "Sur quel degré");
+
     // Leçons : « Je vérifie » demande une réponse avant le corrigé
     await page.goto(base + "/HTML/lecon_gamme.html");
     const question = page.locator(".question").nth(2);
@@ -145,7 +163,7 @@ async function attendreMessage(page, texte) {
 
     assert.deepStrictEqual(erreursPage, [], "aucune erreur JavaScript dans les pages testées");
 
-    console.log("Tests UI Playwright réussis (qualité répétée, clavier accessible, orientation des erreurs, Je vérifie, accueil).");
+    console.log("Tests UI Playwright réussis (qualité répétée, clavier accessible, orientation des erreurs, bouton Hint, Je vérifie, accueil).");
   } catch (erreur) {
     console.error(erreur);
     if (sortie) console.error("Sortie du serveur :\n" + sortie);
