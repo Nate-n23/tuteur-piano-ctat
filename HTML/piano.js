@@ -148,6 +148,7 @@
     document.addEventListener("click", choisirCase);
     bouton.addEventListener("click", function () {
       saisieClavierActive = !saisieClavierActive;
+      document.body.classList.toggle("saisie-clavier-on", saisieClavierActive);
       bouton.setAttribute("aria-pressed", String(saisieClavierActive));
       bouton.textContent = "Saisie clavier : " + (saisieClavierActive ? "activée" : "désactivée");
       statut.textContent = saisieClavierActive
