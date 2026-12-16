@@ -42,6 +42,18 @@
   "tonique": "Mib"
  },
  {
+  "fichier": "gamme_mi.nools",
+  "interface": "gamme.html",
+  "consigne": "Construis la gamme de Mi majeur. Le degré 1 (Mi) est donné.",
+  "tonique": "Mi"
+ },
+ {
+  "fichier": "gamme_reb.nools",
+  "interface": "gamme.html",
+  "consigne": "Construis la gamme de Réb majeur. Le degré 1 (Réb) est donné.",
+  "tonique": "Réb"
+ },
+ {
   "fichier": "accord_do_1.nools",
   "interface": "accord.html",
   "consigne": "Construis l'accord du degré 1 (I) dans la tonalité de Do majeur.",
@@ -124,6 +136,27 @@
   "consigne": "Construis l'accord du degré 2 (ii) dans la tonalité de Sib majeur.",
   "tonique": "Sib",
   "degre": 2
+ },
+ {
+  "fichier": "accord_la_4.nools",
+  "interface": "accord.html",
+  "consigne": "Construis l'accord du degré 4 (IV) dans la tonalité de La majeur.",
+  "tonique": "La",
+  "degre": 4
+ },
+ {
+  "fichier": "accord_mi_5.nools",
+  "interface": "accord.html",
+  "consigne": "Construis l'accord du degré 5 (V) dans la tonalité de Mi majeur.",
+  "tonique": "Mi",
+  "degre": 5
+ },
+ {
+  "fichier": "accord_mib_3.nools",
+  "interface": "accord.html",
+  "consigne": "Construis l'accord du degré 3 (iii) dans la tonalité de Mib majeur.",
+  "tonique": "Mib",
+  "degre": 3
  },
  {
   "fichier": "transposition_do_re.nools",

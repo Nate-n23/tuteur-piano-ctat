@@ -110,6 +110,7 @@ rule BugTonAuLieuDuDemiTon {
         if (checkSAI({selection: sel, action: "UpdateTextField", input: faux},
                      function (s, t) { return memeCase(s, t) && memeNote(s.input, t.input); }, true)) {
             setSuccessOrBugMsg("Tu as mis un ton entre les degrés 3 et 4. Or la formule est T-T-½ : entre 3 et 4, il n'y a qu'un demi-ton.");
+            modify(c, "erreurs", c.erreurs + 1);
             halt();
         } else {
             backtrack();
@@ -128,6 +129,7 @@ rule BugDemiTonAuLieuDuTon {
         if (checkSAI({selection: sel, action: "UpdateTextField", input: faux},
                      function (s, t) { return memeCase(s, t) && memeNote(s.input, t.input); }, true)) {
             setSuccessOrBugMsg("Tu es monté d'un demi-ton seulement. Entre les degrés " + (k - 1) + " et " + k + ", la formule demande un ton entier (2 demi-tons).");
+            modify(c, "erreurs", c.erreurs + 1);
             halt();
         } else {
             backtrack();
@@ -146,6 +148,7 @@ rule BugGammeEnharmonie {
         if (checkSAI({selection: sel, action: "UpdateTextField", input: attendu},
                      function (s, t) { return memeCase(s, t) && enharmonieFausse(s.input, t.input); }, true)) {
             setSuccessOrBugMsg("C'est la bonne touche, mais pas le bon nom. Dans une gamme, chaque lettre apparaît une seule fois, dans l'ordre : ici il faut la lettre " + lettres()[noteDuDegre(p.tonique, k).l] + ", avec l'altération qui convient.");
+            modify(c, "erreurs", c.erreurs + 1);
             halt();
         } else {
             backtrack();
@@ -164,6 +167,7 @@ rule BugGammeAlterationOubliee {
         if (checkSAI({selection: sel, action: "UpdateTextField", input: attendu},
                      function (s, t) { return memeCase(s, t) && alterationFausse(s.input, t.input); }, true)) {
             setSuccessOrBugMsg("La lettre est bonne, mais vérifie l'altération : compte les demi-tons depuis le degré " + (k - 1) + ". Faut-il un dièse, un bémol ou rien ?");
+            modify(c, "erreurs", c.erreurs + 1);
             halt();
         } else {
             backtrack();
@@ -209,6 +213,7 @@ rule BugFondamentaleDecalee {
         if (checkSAI({selection: sel, action: "UpdateTextField", input: plus},
                      function (s, t) { return memeCase(s, t) && (memeNote(s.input, plus) || memeNote(s.input, moins)); }, true)) {
             setSuccessOrBugMsg("Tu as décalé d'un degré. Rappel : la tonique, " + p.tonique + ", est le degré 1. Recompte : 1 = " + p.tonique + ", 2 = la note suivante, etc.");
+            modify(c, "erreurs", c.erreurs + 1);
             halt();
         } else {
             backtrack();
@@ -253,6 +258,7 @@ rule BugTierceHorsGamme {
         if (checkSAI({selection: sel, action: "UpdateTextField", input: faux},
                      function (s, t) { return memeCase(s, t) && memeNote(s.input, t.input); }, true)) {
             setSuccessOrBugMsg("Cette note n'est pas dans la gamme de " + p.tonique + " majeur. Les notes de l'accord se prennent dans la gamme : c'est ce qui rend l'accord majeur ou mineur.");
+            modify(c, "erreurs", c.erreurs + 1);
             halt();
         } else {
             backtrack();
@@ -271,6 +277,7 @@ rule BugTierceSeconde {
         if (checkSAI({selection: sel, action: "UpdateTextField", input: faux},
                      function (s, t) { return memeCase(s, t) && memeNote(s.input, t.input); }, true)) {
             setSuccessOrBugMsg("C'est la note juste après la fondamentale (une seconde). Pour la tierce, il faut sauter une note de la gamme.");
+            modify(c, "erreurs", c.erreurs + 1);
             halt();
         } else {
             backtrack();
@@ -312,6 +319,7 @@ rule BugQuinteJuste {
         if (checkSAI({selection: sel, action: "UpdateTextField", input: faux},
                      function (s, t) { return memeCase(s, t) && memeNote(s.input, t.input); }, true)) {
             setSuccessOrBugMsg("Tu as mis une quinte juste, mais cette note n'est pas dans la gamme de " + p.tonique + " majeur. Sur le degré 7, la quinte est plus courte d'un demi-ton : l'accord est diminué.");
+            modify(c, "erreurs", c.erreurs + 1);
             halt();
         } else {
             backtrack();
@@ -333,7 +341,7 @@ rule AccordQualite {
         assert(new Hint("Compte les demi-tons entre la fondamentale et la tierce. 4 demi-tons : tierce majeure ; 3 demi-tons : tierce mineure."));
         assert(new Hint("De " + nomNote(a[0]) + " à " + nomNote(a[1]) + ", il y a " + dt + " demi-tons. Retiens aussi : dans une gamme majeure, les degrés 1, 4, 5 donnent des accords majeurs ; 2, 3, 6 des accords mineurs ; 7 un accord diminué."));
         assert(new Hint("L'accord est " + attendu + "."));
-        if (checkSAI({selection: sel, action: "UpdateTextField", input: attendu},
+        if (checkSAI({selection: sel, action: "UpdateComboBox", input: attendu},
                      function (s, t) { return memeCase(s, t) && memeQualite(s.input, t.input); })) {
             modify(c, "faite", true);
             halt();
@@ -353,9 +361,14 @@ rule BugMauvaiseQualite {
         var a = accordDuDegre(p.tonique, p.degre);
         var attendu = qualiteDuDegre(p.tonique, p.degre);
         var dt = mod12(hauteur(a[1]) - hauteur(a[0]));
-        if (checkSAI({selection: sel, action: "UpdateTextField", input: attendu},
-                     function (s, t) { return memeCase(s, t) && lireQualite(String(s.input)) !== null && !memeQualite(s.input, t.input); }, true)) {
-            setSuccessOrBugMsg("Ce n'est pas la bonne qualité. Entre " + nomNote(a[0]) + " et " + nomNote(a[1]) + ", il y a " + dt + " demi-tons" + (dt === 3 ? " : c'est une tierce mineure." : " : c'est une tierce majeure.") + (attendu === "diminué" ? " Et la quinte est diminuée." : ""));
+        var saisie = "";
+        if (checkSAI({selection: sel, action: "UpdateComboBox", input: attendu},
+                     function (s, t) {
+                         saisie = String(s.input);
+                         return memeCase(s, t) && lireQualite(saisie) !== null && !memeQualite(saisie, t.input);
+                     }, true)) {
+            setSuccessOrBugMsg("La qualité « " + saisie + " » n'est pas la bonne. Entre " + nomNote(a[0]) + " et " + nomNote(a[1]) + ", il y a " + dt + " demi-tons" + (dt === 3 ? " : c'est une tierce mineure." : " : c'est une tierce majeure.") + (attendu === "diminué" ? " Et la quinte est diminuée." : ""));
+            modify(c, "erreurs", c.erreurs + 1);
             halt();
         } else {
             backtrack();
@@ -399,6 +412,7 @@ rule BugNomSansQualite {
                          return memeCase(s, t) && e !== null && b !== null && e.fond.l === b.fond.l && e.fond.a === b.fond.a && e.qualite !== b.qualite;
                      }, true)) {
             setSuccessOrBugMsg("La fondamentale est bonne, mais le nom doit aussi dire la qualité : l'accord est " + qualiteDuDegre(p.tonique, p.degre) + ".");
+            modify(c, "erreurs", c.erreurs + 1);
             halt();
         } else {
             backtrack();
@@ -442,6 +456,7 @@ rule BugPasTranspose {
         if (checkSAI({selection: sel, action: "UpdateTextField", input: faux},
                      function (s, t) { return memeCase(s, t) && memeAccord(s.input, t.input); }, true)) {
             setSuccessOrBugMsg("C'est l'accord de départ, en " + p.tonique + ". Il faut le même degré (" + d + ") mais dans la gamme de " + p.cible + ".");
+            modify(c, "erreurs", c.erreurs + 1);
             halt();
         } else {
             backtrack();
@@ -463,6 +478,7 @@ rule BugTranspositionQualitePerdue {
                          return memeCase(s, t) && e !== null && b !== null && e.fond.l === b.fond.l && e.fond.a === b.fond.a && e.qualite !== b.qualite;
                      }, true)) {
             setSuccessOrBugMsg("La fondamentale est bonne. Mais en transposant, le degré " + d + " garde sa qualité : il reste " + qualiteDuDegre(p.cible, d) + ".");
+            modify(c, "erreurs", c.erreurs + 1);
             halt();
         } else {
             backtrack();
@@ -603,7 +619,7 @@ rule AccordQualiteEnAvance {
         var a = accordDuDegre(p.tonique, p.degre);
         var attendu = qualiteDuDegre(p.tonique, p.degre);
         var dt = mod12(hauteur(a[1]) - hauteur(a[0]));
-        if (checkSAI({selection: sel, action: "UpdateTextField", input: attendu},
+        if (checkSAI({selection: sel, action: "UpdateComboBox", input: attendu},
                      function (s, t) { return memeCase(s, t) && memeQualite(s.input, t.input); })) {
             modify(c, "faite", true);
             halt();

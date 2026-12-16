@@ -10,6 +10,8 @@
   var CLAVIER_DEBUT = 60;  // Do4 (MIDI)
   var touches = {};        // midi -> élément
   var audio = null;
+  var caseClavierActive = null;
+  var saisieClavierActive = false;
 
   function param(nom) {
     var m = new RegExp("[?&]" + nom + "=([^&]+)").exec(location.search);
@@ -49,10 +51,16 @@
   // ---------- clavier ----------
   function dessinerClavier(zone) {
     var noms = ["Do", "Do#", "Ré", "Ré#", "Mi", "Fa", "Fa#", "Sol", "Sol#", "La", "La#", "Si"];
+    var nomsAccessibles = ["Do", "Do dièse / Ré bémol", "Ré", "Ré dièse / Mi bémol", "Mi", "Fa",
+      "Fa dièse / Sol bémol", "Sol", "Sol dièse / La bémol", "La", "La dièse / Si bémol", "Si"];
     var blanches = [0, 2, 4, 5, 7, 9, 11], larg = 100 / 14;
     var iBlanche = 0;
+    zone.setAttribute("role", "group");
+    zone.setAttribute("aria-label", "Clavier de piano, deux octaves");
     for (var k = 0; k < 24; k++) {
-      var midi = CLAVIER_DEBUT + k, pc = k % 12, el = document.createElement("div");
+      var midi = CLAVIER_DEBUT + k, pc = k % 12, el = document.createElement("button");
+      el.type = "button";
+      el.tabIndex = k === 0 ? 0 : -1;
       if (blanches.indexOf(pc) >= 0) {
         el.className = "blanche"; el.style.left = (iBlanche * larg) + "%"; el.style.width = larg + "%";
         el.textContent = pc === 0 ? "Do" + (4 + Math.floor(k / 12)) : "";
@@ -61,9 +69,91 @@
         el.className = "noire"; el.style.left = (iBlanche * larg - larg * 0.3) + "%"; el.style.width = (larg * 0.6) + "%";
       }
       el.title = noms[pc];
-      (function (m) { el.addEventListener("mousedown", function () { jouer(m); }); })(midi);
+      el.setAttribute("aria-label", nomsAccessibles[pc] + ", octave " + (4 + Math.floor(k / 12)));
+      (function (m, touche) {
+        touche.addEventListener("focus", function () {
+          Array.prototype.forEach.call(zone.querySelectorAll("button"), function (t) { t.tabIndex = -1; });
+          touche.tabIndex = 0;
+        });
+        touche.addEventListener("keydown", function (event) {
+          if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+          event.preventDefault();
+          var touchesClavier = zone.querySelectorAll("button");
+          var index = Array.prototype.indexOf.call(touchesClavier, touche);
+          var pas = event.key === "ArrowRight" ? 1 : -1;
+          touchesClavier[(index + pas + touchesClavier.length) % touchesClavier.length].focus();
+        });
+        touche.addEventListener("click", function () {
+          jouer(m);
+          remplirCaseDepuisClavier(m);
+        });
+      })(midi, el);
       zone.appendChild(el); touches[midi] = el;
     }
+  }
+  function noteAttenduePourCase(id) {
+    if (!T || !P.TYPE) return null;
+    var attendu = null, match, notes;
+    if (P.TYPE === "gamme" && (match = /^deg([2-7])$/.exec(id))) {
+      attendu = T.noteDuDegre(P.TONIQUE, parseInt(match[1], 10));
+    } else if (P.TYPE === "accord") {
+      notes = T.accordDuDegre(P.TONIQUE, parseInt(P.DEGRE, 10));
+      var index = {fond: 0, tierce: 1, quinte: 2}[id];
+      if (index !== undefined) attendu = notes[index];
+    }
+    return attendu;
+  }
+  function remplirCaseDepuisClavier(midi) {
+    if (!saisieClavierActive || !caseClavierActive) return;
+    var racine = document.getElementById(caseClavierActive);
+    if (!racine) return;
+    var champ = racine.matches("input,textarea") ? racine : racine.querySelector("input,textarea");
+    if (!champ || champ.disabled) return;
+    var pc = (midi - CLAVIER_DEBUT) % 12;
+    var noms = ["Do", "Do#", "Ré", "Ré#", "Mi", "Fa", "Fa#", "Sol", "Sol#", "La", "La#", "Si"];
+    var attendu = noteAttenduePourCase(caseClavierActive);
+    var note = attendu && T.mod12(T.hauteur(attendu)) === pc ? T.nomNote(attendu) : noms[pc];
+    champ.focus();
+    champ.value = note;
+    champ.dispatchEvent(new Event("input", {bubbles: true}));
+    champ.dispatchEvent(new Event("change", {bubbles: true}));
+    champ.dispatchEvent(new KeyboardEvent("keydown", {key: "Enter", code: "Enter", bubbles: true}));
+    champ.dispatchEvent(new KeyboardEvent("keyup", {key: "Enter", code: "Enter", bubbles: true}));
+  }
+  function initialiserSaisieClavier() {
+    var bouton = document.getElementById("saisie-clavier");
+    if (!bouton) return;
+    var statut = document.createElement("span");
+    statut.id = "saisie-clavier-statut";
+    statut.className = "saisie-clavier-statut";
+    statut.setAttribute("aria-live", "polite");
+    statut.setAttribute("aria-atomic", "true");
+    bouton.insertAdjacentElement("afterend", statut);
+    function choisirCase(event) {
+      var racine = event.target.closest && event.target.closest(".CTATTextInput, .CTATComboBox");
+      if (racine) {
+        var precedente = caseClavierActive && document.getElementById(caseClavierActive);
+        if (precedente) precedente.classList.remove("clavier-active");
+        caseClavierActive = /^(deg[2-7]|fond|tierce|quinte)$/.test(racine.id) ? racine.id : null;
+        if (caseClavierActive) {
+          racine.classList.add("clavier-active");
+          var etiquette = racine.closest(".case").querySelector("label").textContent;
+          statut.textContent = "Case active : " + etiquette + ".";
+        } else {
+          statut.textContent = "Aucune case de note active.";
+        }
+      }
+    }
+    document.addEventListener("focusin", choisirCase);
+    document.addEventListener("click", choisirCase);
+    bouton.addEventListener("click", function () {
+      saisieClavierActive = !saisieClavierActive;
+      bouton.setAttribute("aria-pressed", String(saisieClavierActive));
+      bouton.textContent = "Saisie clavier : " + (saisieClavierActive ? "activée" : "désactivée");
+      statut.textContent = saisieClavierActive
+        ? (caseClavierActive ? statut.textContent : "Sélectionne une case de note, puis une touche.")
+        : "Mode de saisie clavier désactivé.";
+    });
   }
   function allumer(midis) {
     Object.keys(touches).forEach(function (m) { touches[m].classList.remove("allumee"); });
@@ -74,7 +164,7 @@
   function valeur(id) {
     var el = document.getElementById(id);
     if (!el) return "";
-    var champ = el.matches("input,textarea") ? el : el.querySelector("input,textarea");
+    var champ = el.matches("input,textarea,select") ? el : el.querySelector("input,textarea,select");
     return champ ? champ.value : (el.textContent || "");
   }
   // notes écrites -> hauteurs MIDI montantes à partir de l'octave 4
@@ -209,7 +299,20 @@
       if (document.body && remplacerFin(document.body, {vu: false})) exerciceTermine();
     }, 300);
   }
+  function enregistrerFini() {
+    var q = param("question_file");
+    if (!q) return;
+    var fichier = q.split("/").pop();
+    try {
+      var finis = JSON.parse(localStorage.getItem("piano_tuteur_finis") || "[]");
+      if (finis.indexOf(fichier) < 0) {
+        finis.push(fichier);
+        localStorage.setItem("piano_tuteur_finis", JSON.stringify(finis));
+      }
+    } catch (e) {}
+  }
   function exerciceTermine() {
+    enregistrerFini();
     var s = document.getElementById("nav-suivant");
     if (s) s.classList.add("pret");
     var prog = document.getElementById("nav-progression");
@@ -218,10 +321,19 @@
 
   // Sans CTAT (aperçu hors ligne), on place de simples champs pour pouvoir essayer l'interface
   function modeApercu() {
-    if (window.CTATTutor || window.CTAT || document.querySelector(".CTATTextInput input")) return;
+    if (window.CTATTutor || window.CTAT || document.querySelector(".CTATTextInput input, .CTATComboBox select")) return;
     document.body.classList.add("apercu");
     document.querySelectorAll(".CTATTextInput").forEach(function (d) {
       if (!d.querySelector("input")) { var i = document.createElement("input"); i.className = "champ"; d.appendChild(i); }
+    });
+    document.querySelectorAll(".CTATComboBox").forEach(function (d) {
+      if (d.querySelector("select")) return;
+      var s = document.createElement("select");
+      s.className = "champ";
+      (d.getAttribute("data-ctat-labels") || "").split(",").forEach(function (lib) {
+        var o = document.createElement("option"); o.value = lib; o.textContent = lib; s.appendChild(o);
+      });
+      d.appendChild(s);
     });
     document.querySelectorAll(".CTATHintWindow").forEach(function (d) { d.textContent = "Les indices du tuteur s'affichent ici (CTAT)."; });
     document.querySelectorAll(".CTATSkillWindow").forEach(function (d) { d.textContent = "Barres de compétences (CTAT)."; });
@@ -230,6 +342,7 @@
   document.addEventListener("DOMContentLoaded", function () {
     var z = document.getElementById("clavier");
     if (z) dessinerClavier(z);
+    initialiserSaisieClavier();
     var b = document.getElementById("ecouter");
     if (b) b.addEventListener("click", ecouter);
     document.addEventListener("input", rafraichir, true);

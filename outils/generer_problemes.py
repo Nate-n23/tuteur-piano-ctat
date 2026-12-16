@@ -7,12 +7,13 @@ import json, os
 ICI = os.path.dirname(os.path.abspath(__file__))
 MODELE = os.path.join(ICI, "..", "CognitiveModel")
 
-# tonalités d'église : Do, Sol, Fa, Ré, Si bémol, Mi bémol (+ La)
-GAMMES = ["Do", "Sol", "Fa", "Ré", "Sib", "La", "Mib"]
+# tonalités d'église : Do, Sol, Fa, Ré, Si bémol, Mi bémol (+ La, Mi, Réb)
+GAMMES = ["Do", "Sol", "Fa", "Ré", "Sib", "La", "Mib", "Mi", "Réb"]
 
 # (tonalité, degré)
 ACCORDS = [("Do", 1), ("Do", 4), ("Do", 5), ("Do", 6), ("Do", 2), ("Do", 3),
-           ("Sol", 6), ("Sol", 2), ("Fa", 4), ("Ré", 6), ("Do", 7), ("Sib", 2)]
+           ("Sol", 6), ("Sol", 2), ("Fa", 4), ("Ré", 6), ("Do", 7), ("Sib", 2),
+           ("La", 4), ("Mi", 5), ("Mib", 3)]
 
 # (départ, arrivée, progression en degrés)
 TRANSPOSITIONS = [("Do", "Ré", "1-6-4-5"), ("Do", "Sol", "1-4-5-1"), ("Do", "Fa", "1-6-2-5"),

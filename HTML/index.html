@@ -13,6 +13,7 @@
     Chaque parcours commence par une courte leçon. Viennent ensuite des exercices où le tuteur vérifie chaque étape
     et t'aide quand tu bloques.</p>
 
+  <div class="barre-progres" id="barre-progres"></div>
   <div class="parcours" id="parcours"></div>
 
   <section class="mode-emploi">
@@ -37,18 +38,39 @@ var PARCOURS = [
 ];
 fetch("problemes.json").then(function (r) { return r.json(); }).then(function (liste) {
   var zone = document.getElementById("parcours");
-  PARCOURS.forEach(function (pc, n) {
-    var exos = liste.filter(function (p) { return p.interface === pc.page; });
-    var div = document.createElement("div"); div.className = "carte";
-    var html = '<span class="etape">Parcours ' + (n + 1) + '</span><h2>' + pc.titre + '</h2><p>' + pc.texte + '</p>' +
-      '<a class="bouton-lecon" href="' + pc.lecon + '">1. Lire la leçon</a>' +
-      '<span class="etape">2. Exercices (' + exos.length + ')</span><ol>';
-    exos.forEach(function (p) {
-      html += '<li><a href="' + pc.page + '?question_file=../CognitiveModel/' + p.fichier + '">' + p.consigne + '</a></li>';
+  var barre = document.getElementById("barre-progres");
+  function lireFinis() {
+    try { return JSON.parse(localStorage.getItem("piano_tuteur_finis") || "[]"); } catch (e) { return []; }
+  }
+  function afficher() {
+    var finis = lireFinis();
+    var nbFinis = liste.filter(function (p) { return finis.indexOf(p.fichier) >= 0; }).length;
+    if (barre) {
+      barre.innerHTML = '<span>Progression : <b>' + nbFinis + ' / ' + liste.length + '</b> exercices terminés</span>' +
+        (nbFinis > 0 ? ' <button type="button" class="bouton-discret" id="raz-progres">Réinitialiser</button>' : '');
+      var raz = document.getElementById("raz-progres");
+      if (raz) raz.addEventListener("click", function () {
+        try { localStorage.removeItem("piano_tuteur_finis"); } catch (e) {}
+        afficher();
+      });
+    }
+    zone.innerHTML = "";
+    PARCOURS.forEach(function (pc, n) {
+      var exos = liste.filter(function (p) { return p.interface === pc.page; });
+      var div = document.createElement("div"); div.className = "carte";
+      var html = '<span class="etape">Parcours ' + (n + 1) + '</span><h2>' + pc.titre + '</h2><p>' + pc.texte + '</p>' +
+        '<a class="bouton-lecon" href="' + pc.lecon + '">1. Lire la leçon</a>' +
+        '<span class="etape">2. Exercices (' + exos.length + ')</span><ol>';
+      exos.forEach(function (p) {
+        var fait = finis.indexOf(p.fichier) >= 0;
+        html += '<li><a href="' + pc.page + '?question_file=../CognitiveModel/' + p.fichier + '">' + p.consigne + '</a>' +
+          (fait ? ' <span class="fait-badge" title="Exercice terminé">✓</span>' : '') + '</li>';
+      });
+      div.innerHTML = html + '</ol>';
+      zone.appendChild(div);
     });
-    div.innerHTML = html + '</ol>';
-    zone.appendChild(div);
-  });
+  }
+  afficher();
 });
 </script>
 </body>

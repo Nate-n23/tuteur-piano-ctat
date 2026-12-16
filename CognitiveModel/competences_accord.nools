@@ -5,23 +5,23 @@
 // =====================================================================
 global skill_definitions = [
     {skillName: "accord_fondamentale", category: "piano", ruleName: "AccordFondamentale", opportunities: 1,
-     label: "Fondamentale du degré", description: "Trouver la note du degré demandé dans la gamme"},
+     label: "Note de départ (degré)", description: "Trouver la note du degré demandé dans la gamme"},
     {skillName: "accord_tierce", category: "piano", ruleName: "AccordTierce", opportunities: 1,
-     label: "Tierce", description: "Ajouter la tierce en restant dans la gamme"},
+     label: "Tierce (sauter 1 note)", description: "Ajouter la tierce en restant dans la gamme"},
     {skillName: "accord_quinte", category: "piano", ruleName: "AccordQuinte", opportunities: 1,
-     label: "Quinte", description: "Ajouter la quinte en restant dans la gamme"},
+     label: "Quinte (sauter 1 note)", description: "Ajouter la quinte en restant dans la gamme"},
     {skillName: "accord_qualite", category: "piano", ruleName: "AccordQualite", opportunities: 1,
-     label: "Qualité de l'accord", description: "Dire si l'accord est majeur, mineur ou diminué"},
+     label: "Majeur, mineur ou dim.", description: "Dire si l'accord est majeur, mineur ou diminué"},
     {skillName: "accord_nom", category: "piano", ruleName: "AccordNom", opportunities: 1,
-     label: "Nom de l'accord", description: "Écrire le nom complet de l'accord"},
+     label: "Symbole accord (ex. Lam)", description: "Écrire le nom complet de l'accord"},
     {skillName: "accord_fondamentale", category: "piano", ruleName: "AccordFondamentaleEnAvance", opportunities: 1,
-     label: "Fondamentale du degré", description: "Trouver la note du degré demandé dans la gamme"},
+     label: "Note de départ (degré)", description: "Trouver la note du degré demandé dans la gamme"},
     {skillName: "accord_tierce", category: "piano", ruleName: "AccordTierceEnAvance", opportunities: 1,
-     label: "Tierce", description: "Ajouter la tierce en restant dans la gamme"},
+     label: "Tierce (sauter 1 note)", description: "Ajouter la tierce en restant dans la gamme"},
     {skillName: "accord_quinte", category: "piano", ruleName: "AccordQuinteEnAvance", opportunities: 1,
-     label: "Quinte", description: "Ajouter la quinte en restant dans la gamme"},
+     label: "Quinte (sauter 1 note)", description: "Ajouter la quinte en restant dans la gamme"},
     {skillName: "accord_qualite", category: "piano", ruleName: "AccordQualiteEnAvance", opportunities: 1,
-     label: "Qualité de l'accord", description: "Dire si l'accord est majeur, mineur ou diminué"},
+     label: "Majeur, mineur ou dim.", description: "Dire si l'accord est majeur, mineur ou diminué"},
     {skillName: "accord_nom", category: "piano", ruleName: "AccordNomEnAvance", opportunities: 1,
-     label: "Nom de l'accord", description: "Écrire le nom complet de l'accord"}
+     label: "Symbole accord (ex. Lam)", description: "Écrire le nom complet de l'accord"}
 ];

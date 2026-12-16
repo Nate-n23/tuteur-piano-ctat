@@ -77,7 +77,7 @@ async function scenario(titre, probleme, pas) {
             (r ? r.indices : []).forEach((h, i) => console.log("     " + (i + 1) + ". " + h));
             continue;
         }
-        const action = p.sel === "done" ? "ButtonPressed" : "UpdateTextField";
+        const action = p.sel === "done" ? "ButtonPressed" : (p.sel === "qualite" ? "UpdateComboBox" : "UpdateTextField");
         const r = await cycle(probleme, faites, "pas", {selection: p.sel, action, input: p.val});
         let verdict = !r ? "FAUX (aucune règle)" : r.correct ? (r.conserve ? "CORRECT" : "CORRECT-MAIS-ÉTAT-PERDU") : "ERREUR RECONNUE";
         console.log(`  ${p.sel} = ${p.val} → ${verdict}${r && r.message ? " : " + r.message : ""}`);
@@ -87,9 +87,32 @@ async function scenario(titre, probleme, pas) {
     }
 }
 
+async function verifierErreursRepetees() {
+    const {flow, ctx} = charger("accord_sol_6.nools");
+    const Case = flow.getDefined("Case");
+    const session = flow.getSession();
+    ctx.hintsEnCours = [];
+    await session.match();
+    const qualite = session.getFacts(Case).find(c => c.nom === "qualite");
+    ctx.mode = "pas";
+    for (const input of ["majeur", "diminué"]) {
+        ctx.eleve = {selection: "qualite", action: "UpdateComboBox", input};
+        ctx.resultat = null;
+        ctx.arrete = false;
+        await session.match();
+        if (!ctx.resultat || ctx.resultat.correct || !ctx.resultat.message.includes(input)) {
+            throw new Error("La qualité erronée « " + input + " » n'a pas reçu de message.");
+        }
+    }
+    if (qualite.erreurs !== 2) throw new Error("La case qualité n'a pas été réactivée après chaque erreur.");
+    session.dispose();
+    console.log("Réponses erronées répétées sur une même case : OK");
+}
+
 module.exports = {scenario, utiliserDossier: d => { DOSSIER = d; }};
 
 if (require.main === module) (async () => {
+    await verifierErreursRepetees();
     await scenario("Gamme de Fa : chemin correct avec erreurs typiques", "gamme_fa.nools", [
         {sel: "deg2", val: "sol", attendu: "CORRECT"},
         {indice: true},
@@ -194,10 +217,39 @@ if (require.main === module) (async () => {
         {sel: "acc4", val: "A", attendu: "CORRECT"},
         {sel: "done", val: "-1", attendu: "CORRECT"},
     ]);
+    await scenario("Gamme de Mi majeur (nouveau problème)", "gamme_mi.nools", [
+        {sel: "deg2", val: "Fa#", attendu: "CORRECT"},
+        {sel: "deg3", val: "Sol#", attendu: "CORRECT"},
+        {sel: "deg4", val: "La", attendu: "CORRECT"},
+        {sel: "deg5", val: "Si", attendu: "CORRECT"},
+        {sel: "deg6", val: "Do#", attendu: "CORRECT"},
+        {sel: "deg7", val: "Ré#", attendu: "CORRECT"},
+        {sel: "done", val: "-1", attendu: "CORRECT"},
+    ]);
+    await scenario("Gamme de Réb majeur (nouveau problème)", "gamme_reb.nools", [
+        {sel: "deg2", val: "Mib", attendu: "CORRECT"},
+        {sel: "deg3", val: "Fa", attendu: "CORRECT"},
+        {sel: "deg4", val: "Sol", attendu: "ERREUR"},
+        {sel: "deg4", val: "Fa#", attendu: "ERREUR"},
+        {sel: "deg4", val: "Solb", attendu: "CORRECT"},
+        {sel: "deg5", val: "Lab", attendu: "CORRECT"},
+        {sel: "deg6", val: "Sib", attendu: "CORRECT"},
+        {sel: "deg7", val: "Do", attendu: "CORRECT"},
+        {sel: "done", val: "-1", attendu: "CORRECT"},
+    ]);
+    await scenario("Accord du degré 3 en Mib (nouveau problème)", "accord_mib_3.nools", [
+        {sel: "fond", val: "Sol", attendu: "CORRECT"},
+        {sel: "tierce", val: "Sib", attendu: "CORRECT"},
+        {sel: "quinte", val: "Ré", attendu: "CORRECT"},
+        {sel: "qualite", val: "mineur", attendu: "CORRECT"},
+        {sel: "nom", val: "Gm", attendu: "CORRECT"},
+        {sel: "done", val: "-1", attendu: "CORRECT"},
+    ]);
     // tous les problèmes se chargent et donnent un premier indice
-    for (const f of fs.readdirSync(DOSSIER).filter(f => /^(gamme|accord|transposition)_/.test(f))) {
+    const fichiers = fs.readdirSync(DOSSIER).filter(f => /^(gamme|accord|transposition)_/.test(f));
+    for (const f of fichiers) {
         const r = await cycle(f, [], "indice", {});
         if (!r) { console.log("!!! pas d'indice pour", f); process.exitCode = 1; }
     }
-    console.log("\nChargement des 24 problèmes : " + (process.exitCode ? "PROBLÈME" : "OK"));
+    console.log(`\nChargement des ${fichiers.length} problèmes : ` + (process.exitCode ? "PROBLÈME" : "OK"));
 })().catch(e => { console.error(e); process.exit(1); });

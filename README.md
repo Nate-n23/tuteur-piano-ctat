@@ -24,7 +24,7 @@ PianoTuteur/
 │   ├── theorie.nools         connaissances musicales (fonctions)
 │   ├── regles.nools          règles correctes, règles « bug », indices
 │   ├── competences_*.nools   compétences suivies (une liste par type de problème)
-│   └── gamme_*.nools, accord_*.nools, transposition_*.nools   les 24 problèmes
+│   └── gamme_*.nools, accord_*.nools, transposition_*.nools   les 29 problèmes
 ├── outils/generer_problemes.py   régénère les problèmes (ajouter une ligne = un problème)
 ├── tuto/                     mini-tuteur d'addition posée : solution du tutoriel CTAT
 │                             (http://localhost:8000/tuto/addition.html?question_file=addition_1.nools)
@@ -81,10 +81,11 @@ s'arrêter quand toutes les compétences sont maîtrisées (pédagogie de maîtr
   tonalités de plus en plus altérées (Do, Sol, Fa, puis Ré, Si♭, Mi♭).
 
 ### Module interface (HTML/)
-Composants CTAT (`CTATTextInput`, `CTATHintButton`, `CTATHintWindow`, `CTATSkillWindow`,
-`CTATDoneButton`) et un clavier de 2 octaves dessiné en JavaScript : un clic joue la note, les
-notes écrites par l'élève s'allument et le bouton « Écouter ma réponse » fait entendre la
-gamme, l'accord ou la grille. Le clavier ne fait pas partie du traçage : seules les cases sont évaluées.
+Composants CTAT (`CTATTextInput`, `CTATComboBox`, `CTATHintButton`, `CTATHintWindow`,
+`CTATSkillWindow`, `CTATDoneButton`) et un clavier de 2 octaves dessiné en JavaScript : un clic
+joue la note ; le mode de saisie optionnel permet aussi de remplir au clavier la case de note
+active. Les notes écrites par l'élève s'allument et le bouton « Écouter ma réponse » fait entendre
+la gamme, l'accord ou la grille. Le clavier ne fait pas partie du traçage : seules les cases sont évaluées.
 
 ## 3. Lancer le tuteur
 
@@ -106,19 +107,20 @@ c'est ce paramètre qui indique à CTAT le modèle à charger (format de la docu
 traceur Nools).
 
 Pour TutorShop : zipper le paquet (HTML avec `lib/`, CognitiveModel) et créer un ensemble de
-problèmes avec les 24 fichiers .nools, dans l'ordre de `problemes.json`.
+problèmes avec les 29 fichiers .nools, dans l'ordre de `problemes.json`.
 
-## 4. Tester sans CTAT
+## 4. Tester
 
 ```
-npm install nools@0.4.4
-node tests/test_theorie.js     # 38 tests de théorie musicale
-node tests/simuler.js          # exécute le vrai modèle Nools sur des scénarios d'élève
-node tests/simuler_tuto.js     # même chose pour le mini-tuteur du tutoriel (dossier tuto/)
+npm install
+npx playwright install chromium
+npm test                       # théorie, règles Nools, tutoriel et tests UI Chromium
 ```
 `simuler.js` utilise un petit traceur maison qui imite `checkSAI`, `backtrack`, les indices et
-les messages. Il vérifie la syntaxe des fichiers et la logique des règles ; il ne remplace pas
-un essai dans CTAT.
+les messages. Il vérifie la syntaxe des fichiers et la logique des règles. `test_ui.js` lance
+le serveur local et vérifie les interactions CTAT réelles dans Chromium. Au premier lancement,
+le serveur peut avoir besoin d'internet pour télécharger les composants CTAT manquants dans
+`HTML/lib/`.
 
 ## 5. Règles d'écriture du modèle (à respecter pour toute nouvelle règle)
 

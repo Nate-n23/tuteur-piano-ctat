@@ -47,8 +47,9 @@ define Case {
     degre: 0,
     demiTon: false,
     faite: false,
+    erreurs: 0,
     constructor: function (nom, genre, rang, degre, demiTon, faite) {
         this.nom = nom; this.genre = genre; this.rang = rang; this.degre = degre;
-        this.demiTon = demiTon; this.faite = faite;
+        this.demiTon = demiTon; this.faite = faite; this.erreurs = 0;
     }
 }

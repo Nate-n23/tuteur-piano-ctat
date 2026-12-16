@@ -2,7 +2,7 @@
 //
 // Prérequis : le serveur tourne dans un autre terminal (./lancer.sh) et CTAT a déjà été
 // chargé une fois avec internet (HTML/lib/ rempli). Puis, à la racine du dépôt :
-//   npm install --no-save playwright
+//   npm install
 //   npx playwright install chromium
 //   node outils/captures.js
 // Les images sont écrites dans captures/ (une ligne par image dans le terminal).
@@ -28,6 +28,18 @@ async function ecrire(page, id, texte) {
   await pause(page);
 }
 
+async function choisirQualite(page, qualite) {
+  await page.locator("#qualite select").selectOption({ label: qualite });
+  await pause(page);
+}
+
+async function attendreMessage(page, texte) {
+  await page.waitForFunction((attendu) => {
+    const zone = document.querySelector("#HintWindow");
+    return zone && zone.innerText.includes(attendu);
+  }, texte);
+}
+
 async function cliquer(page, id) {
   const bouton = page.locator(`#${id} button, #${id} input, #${id}`).first();
   await bouton.click();
@@ -35,14 +47,25 @@ async function cliquer(page, id) {
 }
 
 async function ouvrirExercice(page, interfaceHtml, fichier) {
-  await page.goto(`${BASE}${interfaceHtml}?question_file=../CognitiveModel/${fichier}`);
-  await pause(page, 5000);   // chargement de CTAT et du modèle
+  await page.goto(`${BASE}${interfaceHtml}?question_file=../CognitiveModel/${fichier}`, { waitUntil: "domcontentloaded" });
+  await page.locator(".CTATTextInput input, .CTATComboBox select").first().waitFor();
+  await page.waitForFunction(() => {
+    const consigne = document.querySelector("#consigne-texte");
+    return consigne && !consigne.textContent.includes("Chargement");
+  }, null, { timeout: 20000 });
+  await pause(page, 1000);
 }
 
-// Une étape qui échoue est signalée, et le script passe à la suivante.
+const echecsEtapes = [];
+
+// Continue les captures pour diagnostic, mais une étape échouée rend le script non réussi.
 async function etape(nom, action) {
   try { await action(); }
-  catch (e) { console.log(`  ÉCHEC : ${nom} (${e.message.split("\n")[0]})`); }
+  catch (e) {
+    const message = `${nom} (${e.message.split("\n")[0]})`;
+    echecsEtapes.push(message);
+    console.error(`  ÉCHEC : ${message}`);
+  }
 }
 
 async function capture(page, nom, options = {}) {
@@ -51,12 +74,14 @@ async function capture(page, nom, options = {}) {
 }
 
 (async () => {
-  fs.mkdirSync(DOSSIER, { recursive: true });
-  const navigateur = await chromium.launch();
-  const page = await navigateur.newPage({ viewport: { width: 1366, height: 900 }, deviceScaleFactor: 2 });
-  page.setDefaultTimeout(8000);
+  let navigateur;
   const erreurs = [];
-  page.on("pageerror", (e) => erreurs.push(e.message));
+  try {
+    fs.mkdirSync(DOSSIER, { recursive: true });
+    navigateur = await chromium.launch();
+    const page = await navigateur.newPage({ viewport: { width: 1366, height: 900 }, deviceScaleFactor: 2 });
+    page.setDefaultTimeout(8000);
+    page.on("pageerror", (e) => erreurs.push(e.message));
 
   // 1. Accueil et leçons
   await page.goto(BASE + "index.html"); await pause(page);
@@ -72,6 +97,7 @@ async function capture(page, nom, options = {}) {
   await ouvrirExercice(page, "gamme.html", "gamme_sol.nools");
   await etape("réponses de la gamme", async () => {
     await ecrire(page, "deg2", "La"); await ecrire(page, "deg3", "Si"); await ecrire(page, "deg7", "Fa");
+    await attendreMessage(page, "un demi-ton seulement");
   });
   await capture(page, "04_gamme_erreur_typique");
   await etape("bouton Hint", async () => { await cliquer(page, "hint"); await cliquer(page, "hint"); });
@@ -81,11 +107,14 @@ async function capture(page, nom, options = {}) {
   await ouvrirExercice(page, "accord.html", "accord_sol_6.nools");
   await etape("fondamentale et tierce", async () => { await ecrire(page, "fond", "Mi"); await ecrire(page, "tierce", "Fa#"); });
   await capture(page, "06_accord_erreur_tierce");
-  await etape("qualité", () => ecrire(page, "qualite", "majeur"));
+  await etape("qualité", async () => {
+    await choisirQualite(page, "majeur");
+    await attendreMessage(page, "La qualité « majeur »");
+  });
   await capture(page, "07_accord_erreur_qualite");
   await etape("corrections", async () => {
     await ecrire(page, "tierce", "Sol"); await ecrire(page, "quinte", "Si");
-    await ecrire(page, "qualite", "mineur"); await ecrire(page, "nom", "Em");
+    await choisirQualite(page, "mineur"); await ecrire(page, "nom", "Em");
   });
   await etape("bouton Done", () => cliquer(page, "done"));
   await pause(page, 1200);
@@ -100,7 +129,17 @@ async function capture(page, nom, options = {}) {
   await etape("réponses de la transposition", async () => { await ecrire(page, "acc1", "Sol"); await ecrire(page, "acc2", "Fa"); });
   await capture(page, "09_transposition_erreur");
 
-  await navigateur.close();
-  if (erreurs.length) console.log("Erreurs JavaScript dans les pages :\n  " + erreurs.join("\n  "));
-  console.log("Terminé. Vérifie chaque image ; en cas d'échec, voir le commentaire en tête du fichier.");
+    if (erreurs.length) console.error("Erreurs JavaScript dans les pages :\n  " + erreurs.join("\n  "));
+    if (erreurs.length || echecsEtapes.length) {
+      if (echecsEtapes.length) console.error("Étapes en échec :\n  " + echecsEtapes.join("\n  "));
+      process.exitCode = 1;
+    }
+    console.log("Terminé. Vérifie chaque image ; en cas d'échec, voir le commentaire en tête du fichier.");
+  } catch (erreur) {
+    console.error("Échec du scénario de captures :", erreur);
+    if (erreurs.length) console.error("Erreurs JavaScript dans les pages :\n  " + erreurs.join("\n  "));
+    process.exitCode = 1;
+  } finally {
+    if (navigateur) await navigateur.close();
+  }
 })();

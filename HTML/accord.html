@@ -17,21 +17,22 @@
 <div id="container">
   <nav class="nav"><a class="lien" href="index.html">← Accueil</a><a class="lien" id="nav-lecon" href="index.html">📖 Revoir la leçon</a><span class="progression" id="nav-progression"></span><a class="lien suivant" id="nav-suivant" href="index.html">Exercice suivant →</a></nav>
   <header class="titre"><h1>L'accord d'un degré</h1></header>
-  <div class="consigne"><span id="consigne-texte">Chargement du problème…</span><span class="aide">Remplis les cases dans l'ordre que tu veux. Qualité : majeur, mineur ou diminué. Nom : par exemple Rém, Sol, Si dim.</span></div>
+  <div class="consigne"><span id="consigne-texte">Chargement du problème…</span><span class="aide">Remplis les cases dans l'ordre que tu veux. Qualité : choisis majeur, mineur ou diminué dans la liste déroulante. Nom : par exemple Rém, Sol, Si dim.</span></div>
   <div class="ligne">
     <div>
       <div class="grille larges">
         <div class="case"><label>Fondamentale</label><div id="fond" class="CTATTextInput" tabindex="1"></div></div>
         <div class="case"><label>Tierce</label><div id="tierce" class="CTATTextInput" tabindex="2"></div></div>
         <div class="case"><label>Quinte</label><div id="quinte" class="CTATTextInput" tabindex="3"></div></div>
-        <div class="case"><label>Qualité</label><div id="qualite" class="CTATTextInput" tabindex="4"></div></div>
+        <div class="case"><label>Qualité</label><div id="qualite" class="CTATComboBox" data-ctat-labels=",majeur,mineur,diminué" tabindex="4"></div></div>
         <div class="case"><label>Nom</label><div id="nom" class="CTATTextInput" tabindex="5"></div></div>
       </div>
       <div class="panneau">
         <h2>Clavier</h2>
         <div id="clavier" class="clavier"></div>
-        <div class="legende">Clique sur une touche pour l'entendre. Les notes que tu écris s'allument en orange.</div>
+        <div class="legende">Clique sur une touche pour l'entendre. Active la saisie clavier pour remplir une case. Dans le clavier, utilise ← et → pour naviguer entre les touches.</div>
         <div class="boutons">
+          <button id="saisie-clavier" class="bouton" type="button" aria-pressed="false">Saisie clavier : désactivée</button>
           <button id="ecouter" class="bouton" type="button">▶ Écouter ma réponse</button>
           <div id="hint" class="CTATHintButton"></div>
           <div id="done" class="CTATDoneButton" tabindex="99"></div>
