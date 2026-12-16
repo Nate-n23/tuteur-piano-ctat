@@ -91,70 +91,69 @@
       zone.appendChild(el); touches[midi] = el;
     }
   }
-  function noteAttenduePourCase(id) {
-    if (!T || !P.TYPE) return null;
-    var attendu = null, match, notes;
-    if (P.TYPE === "gamme" && (match = /^deg([2-7])$/.exec(id))) {
-      attendu = T.noteDuDegre(P.TONIQUE, parseInt(match[1], 10));
-    } else if (P.TYPE === "accord") {
-      notes = T.accordDuDegre(P.TONIQUE, parseInt(P.DEGRE, 10));
-      var index = {fond: 0, tierce: 1, quinte: 2}[id];
-      if (index !== undefined) attendu = notes[index];
-    }
-    return attendu;
-  }
+  // « Remplir avec le piano » : un clic sur une touche écrit la note dans la case choisie et la
+  // fait vérifier. Une touche noire s'écrit toujours avec un dièse : le tuteur vérifie donc le nom
+  // (Sib et non La# dans la gamme de Fa), et l'élève corrige au clavier si la gamme demande un bémol.
   function remplirCaseDepuisClavier(midi) {
     if (!saisieClavierActive || !caseClavierActive) return;
     var racine = document.getElementById(caseClavierActive);
     if (!racine) return;
     var champ = racine.matches("input,textarea") ? racine : racine.querySelector("input,textarea");
     if (!champ || champ.disabled) return;
-    var pc = (midi - CLAVIER_DEBUT) % 12;
     var noms = ["Do", "Do#", "Ré", "Ré#", "Mi", "Fa", "Fa#", "Sol", "Sol#", "La", "La#", "Si"];
-    var attendu = noteAttenduePourCase(caseClavierActive);
-    var note = attendu && T.mod12(T.hauteur(attendu)) === pc ? T.nomNote(attendu) : noms[pc];
     champ.focus();
-    champ.value = note;
+    champ.value = noms[(midi - CLAVIER_DEBUT) % 12];
     champ.dispatchEvent(new Event("input", {bubbles: true}));
     champ.dispatchEvent(new Event("change", {bubbles: true}));
     champ.dispatchEvent(new KeyboardEvent("keydown", {key: "Enter", code: "Enter", bubbles: true}));
     champ.dispatchEvent(new KeyboardEvent("keyup", {key: "Enter", code: "Enter", bubbles: true}));
   }
+  var AIDE_ECRIRE = "Écris la note dans la case, puis appuie sur Entrée. Le piano sert alors à écouter.";
   function initialiserSaisieClavier() {
-    var bouton = document.getElementById("saisie-clavier");
-    if (!bouton) return;
-    var statut = document.createElement("span");
-    statut.id = "saisie-clavier-statut";
-    statut.className = "saisie-clavier-statut";
-    statut.setAttribute("aria-live", "polite");
-    statut.setAttribute("aria-atomic", "true");
-    bouton.insertAdjacentElement("afterend", statut);
+    var piano = document.getElementById("saisie-clavier");
+    if (!piano) return;
+    var ecrire = document.getElementById("mode-ecrire");
+    var statut = document.getElementById("saisie-clavier-statut");
+    if (!statut) {
+      statut = document.createElement("p");
+      statut.id = "saisie-clavier-statut"; statut.className = "mode-aide"; statut.setAttribute("aria-live", "polite");
+      piano.parentNode.insertAdjacentElement("afterend", statut);
+    }
+    var etiquette = null;   // nom de la case choisie (« Degré 4 », « Tierce »), null si ce n'est pas une case de note
+    function afficherAide() {
+      if (!saisieClavierActive) { statut.textContent = AIDE_ECRIRE; return; }
+      if (caseClavierActive) {
+        statut.textContent = "Case choisie : " + etiquette + ". Clique sur une touche : la note s'écrit dans la case et le tuteur la vérifie. "
+          + "Une touche noire s'écrit avec # ; pour un bémol (b), écris-le toi-même.";
+      } else if (etiquette === null) {
+        statut.textContent = "Clique d'abord sur une case de note, puis sur une touche du piano.";
+      } else {
+        statut.textContent = "Le piano ne remplit que les cases de notes. Pour « " + etiquette + " », écris ou choisis ta réponse.";
+      }
+    }
     function choisirCase(event) {
       var racine = event.target.closest && event.target.closest(".CTATTextInput, .CTATComboBox");
-      if (racine) {
-        var precedente = caseClavierActive && document.getElementById(caseClavierActive);
-        if (precedente) precedente.classList.remove("clavier-active");
-        caseClavierActive = /^(deg[2-7]|fond|tierce|quinte)$/.test(racine.id) ? racine.id : null;
-        if (caseClavierActive) {
-          racine.classList.add("clavier-active");
-          var etiquette = racine.closest(".case").querySelector("label").textContent;
-          statut.textContent = "Case active : " + etiquette + ".";
-        } else {
-          statut.textContent = "Aucune case de note active.";
-        }
-      }
+      if (!racine) return;
+      var precedente = caseClavierActive && document.getElementById(caseClavierActive);
+      if (precedente) precedente.classList.remove("clavier-active");
+      caseClavierActive = /^(deg[2-7]|fond|tierce|quinte)$/.test(racine.id) ? racine.id : null;
+      var lab = racine.closest(".case") && racine.closest(".case").querySelector("label");
+      etiquette = lab ? lab.textContent.trim() : racine.id;
+      if (caseClavierActive) racine.classList.add("clavier-active");
+      afficherAide();
+    }
+    function regler(actif) {
+      saisieClavierActive = actif;
+      document.body.classList.toggle("saisie-clavier-on", actif);
+      piano.setAttribute("aria-pressed", String(actif));
+      if (ecrire) ecrire.setAttribute("aria-pressed", String(!actif));
+      afficherAide();
     }
     document.addEventListener("focusin", choisirCase);
     document.addEventListener("click", choisirCase);
-    bouton.addEventListener("click", function () {
-      saisieClavierActive = !saisieClavierActive;
-      document.body.classList.toggle("saisie-clavier-on", saisieClavierActive);
-      bouton.setAttribute("aria-pressed", String(saisieClavierActive));
-      bouton.textContent = "Saisie clavier : " + (saisieClavierActive ? "activée" : "désactivée");
-      statut.textContent = saisieClavierActive
-        ? (caseClavierActive ? statut.textContent : "Sélectionne une case de note, puis une touche.")
-        : "Mode de saisie clavier désactivé.";
-    });
+    piano.addEventListener("click", function () { regler(true); });
+    if (ecrire) ecrire.addEventListener("click", function () { regler(false); });
+    regler(false);
   }
   function allumer(midis) {
     Object.keys(touches).forEach(function (m) { touches[m].classList.remove("allumee"); });

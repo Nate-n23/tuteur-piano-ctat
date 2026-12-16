@@ -194,3 +194,12 @@ details.quiz p { margin: 6px 0 2px; color: var(--ok); font-weight: 600; }
 .aide-carte .pastille { display: block; font-size: 24px; margin-bottom: 4px; }
 .aide-carte p { margin: 4px 0 0; color: #33404f; line-height: 1.45; font-size: 14px; }
 .pied { font-size: 13px; color: var(--doux); text-align: center; margin: 26px 0 0; }
+
+/* ---- Choix du mode de réponse : écrire la note ou la remplir avec le piano ---- */
+.mode-saisie { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 6px; }
+.mode-saisie .mode-titre { font-size: 14px; font-weight: 600; }
+.mode-saisie .ou { font-size: 13px; color: var(--doux); }
+.mode-saisie .mode { cursor: pointer; border: 1px solid var(--trait); background: #fff; color: var(--encre); border-radius: 18px; padding: 6px 12px; font-size: 14px; }
+.mode-saisie .mode:hover { border-color: var(--bleu); }
+.mode-saisie .mode[aria-pressed="true"] { background: var(--bleu); border-color: var(--bleu); color: #fff; font-weight: 600; }
+.mode-aide { font-size: 14px; line-height: 1.45; background: #eef3f8; border-radius: 8px; padding: 7px 10px; margin: 0 0 10px; }

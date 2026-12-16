@@ -106,12 +106,23 @@ async function attendreMessage(page, texte) {
     await degre4.click();
     await toucheSib.click();
     assert.strictEqual(await degre4.inputValue(), "", "le clavier ne saisit rien en mode lecture seule");
-    await page.getByRole("button", { name: "Saisie clavier : désactivée" }).click();
+    assert.match(await page.locator("#saisie-clavier-statut").innerText(), /Écris la note/,
+      "le mode « Écrire la note » est expliqué");
+    await page.locator("#saisie-clavier").click();
+    assert.strictEqual(await page.locator("#saisie-clavier").getAttribute("aria-pressed"), "true", "mode piano choisi");
+    assert.strictEqual(await page.locator("#mode-ecrire").getAttribute("aria-pressed"), "false", "un seul mode à la fois");
     assert.match(await page.locator("#saisie-clavier-statut").innerText(), /Degré 4/,
-      "la case active est annoncée");
+      "la case choisie est affichée");
     await toucheSib.focus();
     await page.keyboard.press("Enter");
-    assert.strictEqual(await degre4.inputValue(), "Sib", "le clavier saisit la bonne orthographe enharmonique");
+    assert.strictEqual(await degre4.inputValue(), "La#", "une touche noire s'écrit avec un dièse");
+    await attendreMessage(page, "bonne touche");
+    await degre4.fill("Sib");
+    await degre4.press("Enter");
+    await attendre(700);
+    assert.strictEqual(await degre4.isEditable(), false, "Sib écrit au clavier est accepté");
+    await page.locator("#mode-ecrire").click();
+    assert.match(await page.locator("#saisie-clavier-statut").innerText(), /Écris la note/, "retour au mode écrire");
     // Orientation : une erreur hors des erreurs typiques reçoit un message, même répétée
     await page.goto(base + "/HTML/accord.html?question_file=../CognitiveModel/accord_sol_6.nools");
     await page.locator("#tierce input").waitFor();

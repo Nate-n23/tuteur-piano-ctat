@@ -17,7 +17,7 @@
 <div id="container">
   <nav class="nav"><a class="lien" href="index.html">← Accueil</a><a class="lien" id="nav-lecon" href="index.html">📖 Revoir la leçon</a><a class="lien" href="lecon_bases.html#lexique">Lexique</a><span class="progression" id="nav-progression"></span><a class="lien suivant" id="nav-suivant" href="index.html">Exercice suivant →</a></nav>
   <header class="titre"><h1>L'accord d'un degré</h1></header>
-  <div class="consigne"><span id="consigne-texte">Chargement du problème…</span><span class="aide">Remplis les cases dans l'ordre que tu veux. Qualité : choisis majeur, mineur ou diminué dans la liste déroulante. Nom : par exemple Rém, Sol, Si dim.</span></div>
+  <div class="consigne"><span id="consigne-texte">Chargement du problème…</span><span class="aide">Remplis les cases dans l'ordre que tu veux. Notes : écris-les ou remplis-les avec le piano. Qualité : choisis majeur, mineur ou diminué dans la liste déroulante. Nom : par exemple Rém, Sol, Si dim.</span></div>
   <div class="ligne">
     <div>
       <div class="grille larges">
@@ -29,10 +29,16 @@
       </div>
       <div class="panneau">
         <h2>Clavier</h2>
+        <div class="mode-saisie" role="group" aria-label="Comment répondre">
+          <span class="mode-titre">Pour répondre :</span>
+          <button id="mode-ecrire" class="mode" type="button" aria-pressed="true">✏️ Écrire la note</button>
+          <span class="ou">ou</span>
+          <button id="saisie-clavier" class="mode" type="button" aria-pressed="false">🎹 Remplir avec le piano</button>
+        </div>
+        <p id="saisie-clavier-statut" class="mode-aide" aria-live="polite">Écris la note dans la case, puis appuie sur Entrée. Le piano sert alors à écouter.</p>
         <div id="clavier" class="clavier"></div>
-        <div class="legende">Clique sur une touche pour l'entendre. Compare « Écouter ma réponse » et « Écouter la bonne réponse » : une note fausse s'entend. Active la saisie clavier pour remplir une case. Dans le clavier, utilise ← et → pour naviguer entre les touches.</div>
+        <div class="legende">Compare « Écouter ma réponse » et « Écouter la bonne réponse » : une note fausse s'entend. Avec le clavier de l'ordinateur, ← et → passent d'une touche du piano à l'autre.</div>
         <div class="boutons">
-          <button id="saisie-clavier" class="bouton" type="button" aria-pressed="false">Saisie clavier : désactivée</button>
           <button id="ecouter" class="bouton" type="button">▶ Écouter ma réponse</button>
           <button id="ecouter-modele" class="bouton" type="button" title="Avant la fin de l'exercice, seul le son est joué : les touches ne s'allument pas.">🔊 Écouter la bonne réponse</button>
           <div id="hint" class="CTATHintButton"></div>

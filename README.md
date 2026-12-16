@@ -99,8 +99,10 @@ s'arrêter quand toutes les compétences sont maîtrisées (pédagogie de maîtr
 ### Module interface (HTML/)
 Composants CTAT (`CTATTextInput`, `CTATComboBox`, `CTATHintButton`, `CTATHintWindow`,
 `CTATSkillWindow`, `CTATDoneButton`) et un clavier de 2 octaves dessiné en JavaScript : un clic
-joue la note ; le mode de saisie optionnel permet aussi de remplir au clavier la case de note
-active. Les notes écrites par l'élève s'allument et le bouton « Écouter ma réponse » fait entendre
+joue la note. Au-dessus du clavier, l'élève choisit comment répondre : « Écrire la note » ou
+« Remplir avec le piano » (un clic sur une touche écrit la note dans la case choisie et la fait
+vérifier ; une touche noire s'écrit toujours avec un dièse, si bien que le tuteur vérifie aussi le
+nom : Sib et non La# en Fa). Une phrase sous ce choix dit quoi faire dans chaque mode. Les notes écrites par l'élève s'allument et le bouton « Écouter ma réponse » fait entendre
 la gamme, l'accord ou la grille. « Écouter la bonne réponse » joue la réponse attendue : avant la
 fin de l'exercice, le son seul (les touches ne s'allument pas, pour ne pas souffler les notes) ;
 après la fin, le son et les touches. Le clavier ne fait pas partie du traçage : seules les cases sont évaluées.
